@@ -71,6 +71,32 @@
   .feed-time { margin-left: auto; white-space: nowrap; color: var(--slate); font-size: .8rem; }
   details.sys-health > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; justify-content: space-between; }
   details.sys-health > summary::-webkit-details-marker { display: none; }
+
+  .stage-row { display: grid; grid-template-columns: 210px minmax(0,1fr) 130px; gap: 6px 16px; align-items: center; padding: 11px 8px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 8px; }
+  .stage-row:first-child { border-top: 0; }
+  .stage-row:hover { background: var(--paper-dim); }
+  .stage-name { font-weight: 600; font-size: .92rem; line-height: 1.25; }
+  .stage-name small { display: block; font-weight: 500; color: var(--slate); font-size: .76rem; margin-top: 2px; }
+  .stage-bar { height: 12px; border-radius: 999px; background: var(--paper-dim); position: relative; overflow: hidden; }
+  .stage-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+  .stage-bar .s { background: color-mix(in srgb, var(--ocean) 32%, transparent); }
+  .stage-bar .f { background: var(--forest); }
+  .stage-nums { text-align: right; font-size: .84rem; color: var(--slate); font-variant-numeric: tabular-nums; }
+  .stage-nums strong { color: var(--ink); }
+  .stage-legend { display: flex; gap: 16px; font-size: .78rem; color: var(--slate); margin: 4px 8px 6px; }
+  .stage-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--forest); }
+  .stage-legend span.s::before { background: color-mix(in srgb, var(--ocean) 40%, transparent); }
+  @media (max-width: 700px) { .stage-row { grid-template-columns: 1fr; } .stage-nums { text-align: left; } }
+  .prog-tools { display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; margin: 4px 0 14px; }
+  .prog-tools input { margin: 0; max-width: 260px; }
+  .prog-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .prog-table th { text-align: left; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--slate); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .prog-table td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .prog-table .mname { font-weight: 600; } .prog-table .memail { font-size: .78rem; color: var(--slate); }
+  .mini-bar { height: 8px; border-radius: 999px; background: var(--paper-dim); overflow: hidden; min-width: 90px; } .mini-bar i { display: block; height: 100%; background: var(--forest); border-radius: 999px; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag.active { background: rgba(47,107,79,.14); color: var(--forest); } .tag.stalled { background: rgba(176,138,46,.2); color: #7a5c12; }
+  .tag.new { background: var(--paper-dim); color: var(--slate); } .tag.done { background: var(--forest); color: var(--paper); }
 </style>
 </head>
 <body data-admin-required="true">
@@ -154,7 +180,31 @@
           <div class="chart-card" id="cc-active"><h3>Daily active members</h3><p class="chart-sub">Members who studied each day</p><div class="chart-box"><canvas id="chart-active" aria-label="Line chart of daily active members" role="img"></canvas></div><div class="chart-empty">No activity in this period yet.</div></div>
           <div class="chart-card" id="cc-completions"><h3>Lessons completed</h3><p class="chart-sub">Lesson completions per day</p><div class="chart-box"><canvas id="chart-completions" aria-label="Bar chart of lessons completed per day" role="img"></canvas></div><div class="chart-empty">No lessons completed in this period yet.</div></div>
           <div class="chart-card" id="cc-revenue"><h3>Revenue</h3><p class="chart-sub">Payments received per day (USD)</p><div class="chart-box"><canvas id="chart-revenue" aria-label="Bar chart of revenue per day" role="img"></canvas></div><div class="chart-empty">No payments in this period yet.</div></div>
-          <div class="chart-card wide" id="cc-stages"><h3>Where members are in the course</h3><p class="chart-sub">Members who started vs. finished each stage</p><div class="chart-box" style="height:300px;"><canvas id="chart-stages" aria-label="Bar chart of members who started and finished each stage" role="img"></canvas></div><div class="chart-empty">Nobody has started a lesson yet.</div></div>
+          <div class="chart-card wide" id="cc-progress">
+            <div class="flex justify-between items-center" style="gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+              <div><h3>Course progress</h3><p class="chart-sub" style="margin:0;" id="prog-sub">Where every member is in the course</p></div>
+              <div class="range-seg" role="tablist" aria-label="Progress view" id="prog-tabs">
+                <button type="button" role="tab" data-ptab="stage" class="on">By stage</button>
+                <button type="button" role="tab" data-ptab="member">By member</button>
+              </div>
+            </div>
+            <div id="prog-stage-view"></div>
+            <div id="prog-member-view" hidden>
+              <div class="prog-tools">
+                <input type="search" id="prog-search" placeholder="Search name or email…" aria-label="Search members">
+                <div class="range-seg" id="prog-filters" role="group" aria-label="Filter members">
+                  <button type="button" data-pf="all" class="on">All</button>
+                  <button type="button" data-pf="active">Active</button>
+                  <button type="button" data-pf="stalled">Stalled</button>
+                  <button type="button" data-pf="new">Not started</button>
+                  <button type="button" data-pf="done">Finished</button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="prog-stage-chip" hidden></button>
+              </div>
+              <div style="overflow-x:auto;"><table class="prog-table"><thead><tr><th>Member</th><th>Currently on</th><th style="min-width:150px;">Progress</th><th>Last active</th><th></th></tr></thead><tbody id="prog-tbody"></tbody></table></div>
+              <div style="text-align:center; margin-top:10px;"><button type="button" class="btn btn-ghost btn-sm" id="prog-more" hidden>Show more</button></div>
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-2" style="margin-bottom:20px; align-items:start;">

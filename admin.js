@@ -144,6 +144,95 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+
+  // ---- Course progress: by stage + by member ----------------------------
+  const prog = { members: [], stages: [], tab: 'stage', filter: 'all', stage: null, q: '', shown: 25 };
+  const STALL_DAYS = 7;
+  function memberState(m) {
+    if (m.done >= m.total && m.total > 0) return 'done';
+    if (!m.done) return 'new';
+    const la = m.last_active ? (Date.now() - new Date(m.last_active).getTime()) / 86400000 : 999;
+    return la > STALL_DAYS ? 'stalled' : 'active';
+  }
+  const STATE_LABEL = { done: 'Finished', new: 'Not started', stalled: 'Stalled', active: 'Active' };
+
+  function renderStageView(stages) {
+    prog.stages = stages;
+    const box = document.querySelector('#prog-stage-view');
+    if (!box) return;
+    if (!stages.length || !stages.some((s) => s.started > 0)) {
+      box.innerHTML = '<p class="empty-state">Nobody has started a lesson yet. Stage progress will appear here.</p>';
+      return;
+    }
+    const base = Math.max(1, ...stages.map((s) => s.started));
+    const inStage = {};
+    prog.members.forEach((m) => { if (m.stage != null && memberState(m) !== 'done') inStage[m.stage] = (inStage[m.stage] || 0) + 1; });
+    box.innerHTML = '<div class="stage-legend"><span class="s">Started</span><span>Finished</span></div>' + stages.map((s) => {
+      const rate = s.started ? Math.round((s.completed / s.started) * 100) : 0;
+      const now = inStage[s.module] || 0;
+      return `<div class="stage-row" data-stage="${s.module}" role="button" tabindex="0" title="See the members currently on this stage">
+        <div class="stage-name">Stage ${s.module}: ${escapeHtml(MODULE_NAMES[s.module] || '')}<small>${s.lessons} lessons${now ? ' · ' + now + ' working on it now' : ''}</small></div>
+        <div class="stage-bar" aria-hidden="true"><i class="s" style="width:${(s.started / base) * 100}%"></i><i class="f" style="width:${(s.completed / base) * 100}%"></i></div>
+        <div class="stage-nums"><strong>${s.completed}</strong> of ${s.started} finished${s.started ? ' · ' + rate + '%' : ''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderMemberView() {
+    const tbody = document.querySelector('#prog-tbody');
+    if (!tbody) return;
+    const q = prog.q.trim().toLowerCase();
+    let rows = prog.members.filter((m) => {
+      const st = memberState(m);
+      if (prog.filter !== 'all' && st !== prog.filter) return false;
+      if (prog.stage != null && !(m.stage === prog.stage && st !== 'done')) return false;
+      if (q && !((m.name || '') + ' ' + (m.email || '')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const total = rows.length;
+    rows = rows.slice(0, prog.shown);
+    tbody.innerHTML = rows.length ? rows.map((m) => {
+      const st = memberState(m), pct = m.total ? Math.round((m.done / m.total) * 100) : 0;
+      const where = st === 'done' ? 'Course complete' : `Stage ${m.stage}, Lesson ${m.lesson_pos}<div class="memail">${escapeHtml(m.lesson_title || '')}</div>`;
+      return `<tr><td><div class="mname">${escapeHtml(m.name || 'Unnamed')}</div><div class="memail">${escapeHtml(m.email || '')}</div></td>
+        <td>${where}</td>
+        <td><div class="mini-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="memail">${m.done} of ${m.total} lessons · ${pct}%</div></td>
+        <td class="small">${m.last_active ? ago(m.last_active) : 'Never'}</td>
+        <td><span class="tag ${st}">${STATE_LABEL[st]}</span></td></tr>`;
+    }).join('') : '<tr><td colspan="5" class="empty-state">No members match.</td></tr>';
+    const more = document.querySelector('#prog-more');
+    if (more) { more.hidden = total <= prog.shown; more.textContent = `Show more (${total - prog.shown} left)`; }
+    const chip = document.querySelector('#prog-stage-chip');
+    if (chip) { chip.hidden = prog.stage == null; chip.textContent = prog.stage == null ? '' : `Stage ${prog.stage} ✕`; }
+    const sub = document.querySelector('#prog-sub');
+    if (sub) {
+      const c = { active: 0, stalled: 0, new: 0, done: 0 };
+      prog.members.forEach((m) => { c[memberState(m)]++; });
+      sub.textContent = `${prog.members.length} members: ${c.active} active, ${c.stalled} stalled (${STALL_DAYS}+ days quiet), ${c.new} not started, ${c.done} finished`;
+    }
+  }
+
+  function setProgTab(tab) {
+    prog.tab = tab;
+    document.querySelectorAll('#prog-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.ptab === tab));
+    document.querySelector('#prog-stage-view').hidden = tab !== 'stage';
+    document.querySelector('#prog-member-view').hidden = tab !== 'member';
+    if (tab === 'member') renderMemberView();
+  }
+  document.querySelector('#prog-tabs')?.addEventListener('click', (e) => { const b = e.target.closest('[data-ptab]'); if (b) setProgTab(b.dataset.ptab); });
+  document.querySelector('#prog-filters')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pf]'); if (!b) return;
+    prog.filter = b.dataset.pf; prog.shown = 25;
+    document.querySelectorAll('#prog-filters button').forEach((x) => x.classList.toggle('on', x === b));
+    renderMemberView();
+  });
+  document.querySelector('#prog-search')?.addEventListener('input', (e) => { prog.q = e.target.value; prog.shown = 25; renderMemberView(); });
+  document.querySelector('#prog-more')?.addEventListener('click', () => { prog.shown += 25; renderMemberView(); });
+  document.querySelector('#prog-stage-chip')?.addEventListener('click', () => { prog.stage = null; renderMemberView(); });
+  function openStage(el) { const row = el.closest('[data-stage]'); if (!row) return; prog.stage = +row.dataset.stage; prog.filter = 'all'; prog.shown = 25; document.querySelectorAll('#prog-filters button').forEach((x) => x.classList.toggle('on', x.dataset.pf === 'all')); setProgTab('member'); }
+  document.querySelector('#prog-stage-view')?.addEventListener('click', (e) => openStage(e.target));
+  document.querySelector('#prog-stage-view')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStage(e.target); } });
+
   function renderDashboard(d) {
     dash.last = Date.now();
     const t = d.totals || {}, days = d.days || [];
@@ -174,12 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
     upsertChart('revenue', '#chart-revenue', '#cc-revenue', 'bar', labels, [{ label: 'Revenue', data: days.map((x) => (x.revenue_cents || 0) / 100), backgroundColor: '#b08a2e', borderRadius: 4, maxBarThickness: 22 }], {
       yFmt: (v) => '$' + v, options: { plugins: { tooltip: { callbacks: { label: (c) => ' $' + c.parsed.y.toLocaleString('en-US') } } } } });
 
-    const stages = d.stages || [];
-    const stageLabels = stages.map((s) => 'Stage ' + s.module + ': ' + (MODULE_NAMES[s.module] || ''));
-    upsertChart('stages', '#chart-stages', '#cc-stages', 'bar', stageLabels, [
-      { label: 'Started', data: stages.map((s) => s.started), backgroundColor: fade(blue, 0.35), borderRadius: 4 },
-      { label: 'Finished', data: stages.map((s) => s.completed), backgroundColor: green, borderRadius: 4 },
-    ], { legend: true, options: { indexAxis: 'y', scales: { x: { beginAtZero: true, grid: { color: cv('--line', '#e3e6ea') }, border: { display: false }, ticks: { precision: 0, color: cv('--slate', '#5b6b7a') } }, y: { grid: { display: false }, border: { display: false }, ticks: { color: cv('--ink', '#14202b'), font: { family: 'Inter, sans-serif', size: 12 } } } } } });
+    renderStageView(d.stages || []);
 
     const names = { active: 'Active', expired: 'Expired', none: 'No plan', canceled: 'Canceled', cancelled: 'Canceled', inactive: 'Inactive', past_due: 'Past due', pending: 'Pending' };
     const plans = d.plans || [];
@@ -216,9 +300,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dash.busy) return;
     dash.busy = true;
     try {
-      const { data, error } = await supabaseClient.rpc('admin_dashboard_stats', { p_days: dash.days });
+      const [{ data, error }, mp] = await Promise.all([
+        supabaseClient.rpc('admin_dashboard_stats', { p_days: dash.days }),
+        supabaseClient.rpc('admin_member_progress'),
+      ]);
       if (error) { setText('#live-text', 'Could not load live stats: ' + error.message); return; }
+      prog.members = (mp && mp.data) || [];
       renderDashboard(data);
+      renderMemberView();
     } finally { dash.busy = false; }
   }
 
