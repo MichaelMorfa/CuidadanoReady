@@ -189,3 +189,12 @@ body[data-area="course"] .module-nav-badge.locked{background:transparent;color:v
 .module-nav-count{margin-left:auto;padding-left:8px;white-space:nowrap;font-size:0.8rem;color:var(--slate)}
 
 #lx .lh h1, #lx .sec-title, #lx .tc-question, #lx .finish h2{ letter-spacing: -0.01em; }
+
+#lx .aplayer{ display: flex; align-items: center; gap: 12px; margin: 0 0 18px; flex-wrap: wrap; }
+#lx .aplayer .audio{ flex: 0 0 auto; }
+#lx .aseek{ flex: 1 1 140px; min-width: 120px; height: 6px; border-radius: 999px; appearance: none; -webkit-appearance: none; cursor: pointer; background: linear-gradient(to right, var(--forest) var(--p, 0%), color-mix(in srgb, var(--forest) 18%, var(--paper)) var(--p, 0%)); }
+#lx .aseek:disabled{ opacity: .45; cursor: default; }
+#lx .aseek:focus-visible{ outline: 3px solid color-mix(in srgb, var(--forest) 40%, transparent); outline-offset: 4px; }
+#lx .aseek::-webkit-slider-thumb{ -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--forest); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--forest); }
+#lx .aseek::-moz-range-thumb{ width: 16px; height: 16px; border-radius: 50%; background: var(--forest); border: 2px solid var(--paper); }
+#lx .atime{ font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--slate, #5b6b7a); min-width: 84px; text-align: right; }

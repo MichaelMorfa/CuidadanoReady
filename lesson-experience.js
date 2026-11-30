@@ -56,18 +56,29 @@
     }
 
     /* ---------- audio (recorded clips only) ---------- */
-    function syncAudio() { root.querySelectorAll('[data-lx-clip]').forEach((b) => { const on = b.dataset.lxClip === A.url; b.classList.toggle('playing', on); b.setAttribute('aria-pressed', on); }); }
+    const fmt = (x) => { x = isFinite(x) && x > 0 ? x : 0; return Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); };
+    function syncAudio() {
+      root.querySelectorAll('[data-lx-clip]').forEach((b) => { const on = b.dataset.lxClip === A.url && !A.el.paused; b.classList.toggle('playing', on); b.setAttribute('aria-pressed', on); });
+      root.querySelectorAll('.aplayer').forEach((pl) => {
+        const mine = pl.dataset.lxAp === A.url, sk = pl.querySelector('.aseek'), tm = pl.querySelector('.atime');
+        const d = mine && isFinite(A.el.duration) ? A.el.duration : 0, c = mine ? A.el.currentTime : 0;
+        sk.disabled = !d; sk.max = d || 0; if (!pl.dataset.drag) sk.value = c; sk.style.setProperty('--p', d ? (c / d * 100) + '%' : '0%');
+        tm.textContent = fmt(c) + ' / ' + fmt(d);
+      });
+    }
     function toast(msg) { const el = root.querySelector('.lx-toast'); if (!el) return; el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2600); }
     function playClip(url) {
-      if (A.url === url) { A.el.pause(); A.url = null; return syncAudio(); }
+      if (A.url === url) { if (A.el.paused) { const p = A.el.play(); if (p && p.catch) p.catch(() => {}); } else A.el.pause(); return syncAudio(); }
       A.el.pause(); A.url = url; A.el.src = url; A.el.currentTime = 0;
       const p = A.el.play(); if (p && p.catch) p.catch(() => { if (A.url === url) { toast(ui('audioFail')); A.url = null; syncAudio(); } });
       syncAudio();
     }
     function stopAudio() { try { A.el.pause(); } catch (e) { /* ignore */ } A.url = null; }
     A.el.addEventListener('ended', () => { A.url = null; syncAudio(); });
+    ['timeupdate', 'loadedmetadata', 'play', 'pause', 'durationchange'].forEach((ev) => A.el.addEventListener(ev, syncAudio));
     A.el.addEventListener('error', () => { if (A.url) { toast(ui('audioFail')); A.url = null; syncAudio(); } });
     const clipBtn = (u, label) => `<button type="button" class="audio" data-lx-clip="${esc(u)}" aria-pressed="false">${ICON.speaker}<span>${esc(label)}</span></button>`;
+    const secPlayer = (o) => { const u = o && o.audio && o.audio[lang()]; return u ? `<div class="aplayer" data-lx-ap="${esc(u)}">${clipBtn(u, ui('listenSection'))}<input type="range" class="aseek" min="0" max="0" step="0.1" value="0" disabled aria-label="${esc(ui('seekLabel'))}"><span class="atime" aria-hidden="true">0:00 / 0:00</span></div>` : ''; };
     const audBtn = (o, key) => { const u = o && o.audio && o.audio[lang()]; return u ? clipBtn(u, ui(key || 'listen')) : ''; };
 
     /* ---------- Citizenship Test cards ---------- */
@@ -122,9 +133,9 @@
     }
     function renderSection(s, i) {
       const last = i === NS - 1;
-      const a = audBtn(s, 'listenSection');
-      const head = s.heading ? `<header class="sec-head"><h2 class="sec-title" id="lx-sech-${i}" tabindex="-1">${esc(t(s.heading))}</h2>${a}</header>` : (a ? `<header class="sec-head">${a}</header>` : '');
-      let h = `<article class="sec${fr('sec')}" id="lx-sec-${i}">${head}<div class="sec-body">`;
+      const a = secPlayer(s);
+      const head = s.heading ? `<header class="sec-head"><h2 class="sec-title" id="lx-sech-${i}" tabindex="-1">${esc(t(s.heading))}</h2></header>` : '';
+      let h = `<article class="sec${fr('sec')}" id="lx-sec-${i}">${head}${a}<div class="sec-body">`;
       blocksOf(s).forEach((b) => {
         if (b.t === 'p') h += `<p>${md(t(b.x))}</p>`;
         else if (b.t === 'list') h += `<ul class="lesson-list">${b.items.map((x) => `<li>${md(t(x))}</li>`).join('')}</ul>`;
@@ -229,6 +240,7 @@
     }
     root.addEventListener('click', onClick);
     root.addEventListener('change', onChange);
+    root.addEventListener('input', (e) => { const sk = e.target.closest && e.target.closest('.aseek'); if (!sk) return; const pl = sk.closest('.aplayer'); if (pl.dataset.lxAp !== A.url) return; pl.dataset.drag = '1'; A.el.currentTime = +sk.value; clearTimeout(sk._t); sk._t = setTimeout(() => { delete pl.dataset.drag; syncAudio(); }, 300); syncAudio(); });
 
     C = { root, rerender: () => { stopAudio(); render(); }, destroy: () => { stopAudio(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); }, isFinished: () => S.finished, resetStore: () => store.clear(), refreshFinish: () => { if (S.finished) render(); } };
     render();
