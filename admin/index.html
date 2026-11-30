@@ -29,6 +29,48 @@
   .empty-state { color: var(--slate); font-size: 0.9rem; padding: 24px; text-align: center; }
   .search-row { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
   .search-row input { margin-bottom: 0; max-width: 320px; }
+
+  /* ---- Admin v2: dropdown nav, KPI cards, live charts ---- */
+  .nav-group-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: 0; cursor: pointer; padding: 0 24px; margin: 0 0 8px; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink); text-align: left; }
+  .nav-group-toggle:hover { color: var(--ocean); }
+  .nav-group-toggle svg { width: 14px; height: 14px; transition: transform .18s ease; flex-shrink: 0; }
+  .nav-group-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .nav-group-links[hidden] { display: none; }
+  .nav-group-links a { padding-left: 36px; }
+  .dash-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 20px; }
+  .live-pill { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--slate); }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--forest); box-shadow: 0 0 0 0 rgba(47,107,79,.5); animation: livePulse 2s infinite; }
+  .live-pill.paused .live-dot { background: var(--slate); animation: none; }
+  @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(47,107,79,.45); } 70% { box-shadow: 0 0 0 9px rgba(47,107,79,0); } 100% { box-shadow: 0 0 0 0 rgba(47,107,79,0); } }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+  .range-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+  .range-seg button { border: 0; background: none; padding: 7px 14px; font-size: .82rem; font-weight: 600; color: var(--slate); cursor: pointer; }
+  .range-seg button.on { background: var(--forest); color: var(--paper); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .kpi .eyebrow { margin-bottom: 6px; display: block; }
+  .kpi-value { font-size: 1.9rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: .8rem; color: var(--slate); margin-top: 6px; min-height: 1.1em; }
+  .kpi-sub.up { color: var(--forest); font-weight: 600; }
+  .kpi-sub.down { color: var(--danger); font-weight: 600; }
+  .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+  .chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 14px; position: relative; }
+  .chart-card h3 { font-size: 1rem; margin: 0 0 2px; }
+  .chart-card .chart-sub { font-size: .8rem; color: var(--slate); margin: 0 0 12px; }
+  .chart-box { position: relative; height: 230px; }
+  .chart-empty { position: absolute; inset: 40px 0 0; display: none; align-items: center; justify-content: center; text-align: center; color: var(--slate); font-size: .88rem; pointer-events: none; }
+  .chart-card.is-empty .chart-empty { display: flex; }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .feed-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+  .feed-item:first-child { border-top: 0; }
+  .feed-ic { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; flex-shrink: 0; background: var(--paper-dim); color: var(--slate); }
+  .feed-ic.signup { background: rgba(28,127,184,.14); color: var(--ocean); }
+  .feed-ic.lesson { background: rgba(47,107,79,.14); color: var(--forest); }
+  .feed-ic.purchase { background: rgba(176,138,46,.18); color: #8a6a1f; }
+  .feed-time { margin-left: auto; white-space: nowrap; color: var(--slate); font-size: .8rem; }
+  details.sys-health > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  details.sys-health > summary::-webkit-details-marker { display: none; }
 </style>
 </head>
 <body data-admin-required="true">
@@ -46,8 +88,9 @@
         <h4>People</h4>
         <a href="#" data-panel-link="users">Users</a>
       </li>
-      <li class="app-nav-group">
-        <h4>Content</h4>
+      <li class="app-nav-group" id="content-nav-group">
+        <button type="button" class="nav-group-toggle" id="content-nav-toggle" aria-expanded="false" aria-controls="content-nav-links"><span>Content</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="nav-group-links" id="content-nav-links" hidden>
         <a href="#" data-panel-link="lessons">Course Editor</a>
         <a href="#" data-panel-link="quizzes">Quiz Editor</a>
         <a href="#" data-panel-link="flashcards">Flashcards Editor</a>
@@ -56,6 +99,7 @@
         <a href="#" data-panel-link="reading-writing">Reading &amp; Writing Editor</a>
         <a href="#" data-panel-link="documents">Documents Editor</a>
         <a href="#" data-panel-link="vocabulary">Vocabulary Editor</a>
+        </div>
       </li>
       <li class="app-nav-group">
         <h4>Revenue</h4>
@@ -84,43 +128,64 @@
 
       <!-- ================= OVERVIEW ================= -->
       <section class="admin-panel active" data-panel="overview">
-        <div class="grid grid-4" style="margin-bottom:28px;">
-          <div class="card stat-card"><span class="eyebrow">TOTAL USERS</span><div class="stat-value" id="stat-total-users">–</div></div>
-          <div class="card stat-card"><span class="eyebrow">ACTIVE SUBSCRIPTIONS</span><div class="stat-value" id="stat-active-subs">–</div></div>
-          <div class="card stat-card"><span class="eyebrow">NEW THIS WEEK</span><div class="stat-value" id="stat-new-week">–</div></div>
-          <div class="card stat-card"><span class="eyebrow">OPEN SUPPORT TICKETS</span><div class="stat-value" id="stat-open-tickets">–</div></div>
-        </div>
-        <div class="grid grid-3" style="margin-bottom:28px;">
-          <div class="card stat-card"><span class="eyebrow">NEW THIS MONTH</span><div class="stat-value" id="stat-new-month">–</div></div>
-          <div class="card stat-card"><span class="eyebrow">PUBLISHED LESSONS</span><div class="stat-value" id="stat-lessons">–</div></div>
-          <div class="card stat-card"><span class="eyebrow">QUIZ ACCURACY (ALL-TIME)</span><div class="stat-value" id="stat-quiz-accuracy">–</div></div>
-        </div>
-        <div class="grid grid-3" style="margin-bottom:28px;">
-          <div class="card stat-card"><span class="eyebrow">JS ERRORS (7 DAYS)</span><div class="stat-value" id="stat-client-errors">–</div></div>
-          <div class="card stat-card"><span class="eyebrow">FAQ BOT: UNANSWERED / TOTAL (7 DAYS)</span><div class="stat-value" id="stat-faq-bot">–</div></div>
-        </div>
-        <div class="card card-pad" style="margin-bottom:28px;">
-          <div class="flex justify-between items-center" style="gap:10px; flex-wrap:wrap;">
-            <div>
-              <span class="eyebrow">RECENT ERRORS</span>
-              <p class="small muted" style="margin:4px 0 0;">Uncaught JavaScript errors and unhandled promise rejections reported from any page, most recent first. This is an in-house safety net, not a full monitoring service. It won't catch server-side/edge-function failures.</p>
+        <div class="dash-bar">
+          <div class="live-pill" id="live-pill" role="status" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><span id="live-text">Live</span></div>
+          <div class="flex items-center gap-8" style="gap:10px;">
+            <div class="range-seg" role="group" aria-label="Date range" id="range-seg">
+              <button type="button" data-range="7">7 days</button>
+              <button type="button" data-range="30" class="on">30 days</button>
+              <button type="button" data-range="90">90 days</button>
             </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="dash-refresh">Refresh</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span class="eyebrow">TOTAL USERS</span><div class="kpi-value" id="stat-total-users">–</div><div class="kpi-sub" id="kpi-users-sub"></div></div>
+          <div class="kpi"><span class="eyebrow">ACTIVE TODAY</span><div class="kpi-value" id="kpi-active-today">–</div><div class="kpi-sub" id="kpi-active-sub"></div></div>
+          <div class="kpi"><span class="eyebrow">ACTIVE SUBSCRIPTIONS</span><div class="kpi-value" id="stat-active-subs">–</div><div class="kpi-sub" id="kpi-subs-sub"></div></div>
+          <div class="kpi"><span class="eyebrow">NEW THIS WEEK</span><div class="kpi-value" id="stat-new-week">–</div><div class="kpi-sub" id="kpi-new-sub"></div></div>
+          <div class="kpi"><span class="eyebrow">REVENUE</span><div class="kpi-value" id="kpi-revenue">–</div><div class="kpi-sub" id="kpi-revenue-sub"></div></div>
+          <div class="kpi"><span class="eyebrow">OPEN SUPPORT TICKETS</span><div class="kpi-value" id="stat-open-tickets">–</div><div class="kpi-sub" id="kpi-tickets-sub"></div></div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card" id="cc-signups"><h3>New signups</h3><p class="chart-sub">Accounts created per day</p><div class="chart-box"><canvas id="chart-signups" aria-label="Line chart of new signups per day" role="img"></canvas></div><div class="chart-empty">No signups in this period yet.</div></div>
+          <div class="chart-card" id="cc-active"><h3>Daily active members</h3><p class="chart-sub">Members who studied each day</p><div class="chart-box"><canvas id="chart-active" aria-label="Line chart of daily active members" role="img"></canvas></div><div class="chart-empty">No activity in this period yet.</div></div>
+          <div class="chart-card" id="cc-completions"><h3>Lessons completed</h3><p class="chart-sub">Lesson completions per day</p><div class="chart-box"><canvas id="chart-completions" aria-label="Bar chart of lessons completed per day" role="img"></canvas></div><div class="chart-empty">No lessons completed in this period yet.</div></div>
+          <div class="chart-card" id="cc-revenue"><h3>Revenue</h3><p class="chart-sub">Payments received per day (USD)</p><div class="chart-box"><canvas id="chart-revenue" aria-label="Bar chart of revenue per day" role="img"></canvas></div><div class="chart-empty">No payments in this period yet.</div></div>
+          <div class="chart-card wide" id="cc-stages"><h3>Where members are in the course</h3><p class="chart-sub">Members who started vs. finished each stage</p><div class="chart-box" style="height:300px;"><canvas id="chart-stages" aria-label="Bar chart of members who started and finished each stage" role="img"></canvas></div><div class="chart-empty">Nobody has started a lesson yet.</div></div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:20px; align-items:start;">
+          <div class="chart-card"><h3>Live activity</h3><p class="chart-sub">Newest signups, lessons, and payments</p><div id="activity-feed"><p class="empty-state">Loading…</p></div></div>
+          <div class="chart-card" id="cc-status"><h3>Account status</h3><p class="chart-sub">Members by subscription status</p><div class="chart-box"><canvas id="chart-status" aria-label="Doughnut chart of members by subscription status" role="img"></canvas></div><div class="chart-empty">No members yet.</div></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span class="eyebrow">LESSONS COMPLETED (ALL-TIME)</span><div class="kpi-value" id="kpi-completions">–</div></div>
+          <div class="kpi"><span class="eyebrow">PUBLISHED LESSONS</span><div class="kpi-value" id="stat-lessons">–</div></div>
+          <div class="kpi"><span class="eyebrow">QUIZ ACCURACY (ALL-TIME)</span><div class="kpi-value" id="stat-quiz-accuracy">–</div></div>
+          <div class="kpi"><span class="eyebrow">JS ERRORS (7 DAYS)</span><div class="kpi-value" id="stat-client-errors">–</div></div>
+          <div class="kpi"><span class="eyebrow">FAQ BOT: UNANSWERED / TOTAL (7D)</span><div class="kpi-value" id="stat-faq-bot">–</div></div>
+        </div>
+
+        <details class="card card-pad sys-health" style="margin-bottom:16px;">
+          <summary><span><span class="eyebrow" style="margin:0;">RECENT ERRORS</span></span><span class="small muted">Show / hide</span></summary>
+          <div class="flex justify-between items-center" style="gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <p class="small muted" style="margin:0; max-width:640px;">Uncaught JavaScript errors reported from any page, most recent first. This won't catch server-side or edge-function failures.</p>
             <label class="small flex items-center gap-8" style="white-space:nowrap; cursor:pointer; margin:0;">
               <input type="checkbox" id="client-errors-show-resolved" style="width:auto; margin:0;">
               Show fixed errors
             </label>
           </div>
           <div id="client-errors-list" style="margin-top:14px;"><p class="empty-state">Loading…</p></div>
-        </div>
-        <div class="card card-pad" style="margin-bottom:28px;">
-          <span class="eyebrow">FAQ BOT: UNANSWERED QUESTIONS</span>
-          <p class="small muted" style="margin:4px 0 14px;">Questions visitors typed into the site's FAQ chat widget that didn't match anything in site_faq_entries. Real signal for what content is missing. Worth adding as new entries.</p>
+        </details>
+        <details class="card card-pad sys-health">
+          <summary><span><span class="eyebrow" style="margin:0;">FAQ BOT: UNANSWERED QUESTIONS</span></span><span class="small muted">Show / hide</span></summary>
+          <p class="small muted" style="margin:12px 0 14px;">Questions visitors typed into the FAQ chat that didn't match anything. Worth adding as new entries.</p>
           <div id="faq-bot-unmatched-list"><p class="empty-state">Loading…</p></div>
-        </div>
-        <div class="card card-pad">
-          <span class="eyebrow">NOTE</span>
-          <p class="small" style="margin:0;">Stripe is connected for checkout, billing, and refunds (see the Payments tab). Detailed revenue reporting (MRR, failed payments, churn) lives in the Stripe Dashboard rather than being duplicated here.</p>
-        </div>
+        </details>
       </section>
 
       <!-- ================= USERS ================= -->
@@ -708,6 +773,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="../supabase-client.js"></script>
 <script src="../app.js"></script>
 <script src="../admin.js"></script>

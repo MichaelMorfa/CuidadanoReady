@@ -62,6 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
     panels.forEach((p) => p.classList.toggle('active', p.getAttribute('data-panel') === name));
     panelLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('data-panel-link') === name));
     if (titleEl) titleEl.textContent = panelTitles[name] || name;
+    const activeLink = document.querySelector(`[data-panel-link="${name}"]`);
+    if (activeLink && activeLink.closest('#content-nav-links')) setContentOpen(true);
+    if (name !== 'overview') stopLive();
     if (name === 'overview') loadOverview();
     if (name === 'users') loadUsers();
     if (name === 'lessons') loadLessons();
@@ -83,31 +86,176 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // ---- Content dropdown (sidebar) ---------------------------------------
+  const contentToggle = document.querySelector('#content-nav-toggle');
+  const contentLinks = document.querySelector('#content-nav-links');
+  function setContentOpen(open) {
+    if (!contentToggle || !contentLinks) return;
+    contentToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    contentLinks.hidden = !open;
+  }
+  contentToggle?.addEventListener('click', () => setContentOpen(contentLinks.hidden));
+
+  // ---- Live dashboard (KPIs + charts) -----------------------------------
+  // One admin-only RPC (admin_dashboard_stats) returns every aggregate, so the
+  // page stays fast with hundreds of members. It refreshes every 30s while the
+  // Analytics tab is open and instantly when Supabase Realtime reports a new
+  // signup, lesson completion, or support ticket.
+  const dash = { days: 30, charts: {}, timer: null, tick: null, last: null, channel: null, debounce: null, busy: false };
+  const cv = (n, fb) => (getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb);
+  const fmtMoney = (c) => '$' + (Math.round((c || 0)) / 100).toLocaleString('en-US', { minimumFractionDigits: (c || 0) % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  const shortDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  function ago(iso) {
+    const sec = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (sec < 60) return 'just now';
+    if (sec < 3600) return Math.floor(sec / 60) + 'm ago';
+    if (sec < 86400) return Math.floor(sec / 3600) + 'h ago';
+    return Math.floor(sec / 86400) + 'd ago';
+  }
+  const setText = (id, v) => { const el = document.querySelector(id); if (el) el.textContent = v; };
+  function setSub(id, text, cls) { const el = document.querySelector(id); if (!el) return; el.textContent = text || ''; el.className = 'kpi-sub' + (cls ? ' ' + cls : ''); }
+
+  function upsertChart(key, canvasId, cardId, type, labels, datasets, extra) {
+    const hasData = datasets.some((d) => d.data.some((v) => v > 0));
+    document.querySelector(cardId)?.classList.toggle('is-empty', !hasData);
+    if (typeof Chart === 'undefined') return;
+    const ink = cv('--slate', '#5b6b7a'), line = cv('--line', '#e3e6ea');
+    if (dash.charts[key]) {
+      const c = dash.charts[key];
+      c.data.labels = labels; c.data.datasets.forEach((d, i) => { d.data = datasets[i].data; });
+      c.update();
+      return;
+    }
+    const el = document.querySelector(canvasId);
+    if (!el) return;
+    const round = type === 'doughnut';
+    dash.charts[key] = new Chart(el, {
+      type, data: { labels, datasets },
+      options: Object.assign({
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: !!(extra && extra.legend), position: round ? 'bottom' : 'top', align: 'end', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { family: 'Inter, sans-serif', size: 12 }, color: ink } },
+                   tooltip: { backgroundColor: '#14202b', padding: 10, cornerRadius: 8, titleFont: { family: 'Inter, sans-serif' }, bodyFont: { family: 'Inter, sans-serif' } } },
+        scales: round ? {} : {
+          x: { grid: { display: false }, ticks: { color: ink, font: { family: 'Inter, sans-serif', size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }, border: { display: false } },
+          y: { beginAtZero: true, grid: { color: line }, border: { display: false }, ticks: { color: ink, font: { family: 'Inter, sans-serif', size: 11 }, precision: 0, maxTicksLimit: 5, callback: (extra && extra.yFmt) || undefined } },
+        },
+      }, (extra && extra.options) || {}),
+    });
+  }
+
+  function renderDashboard(d) {
+    dash.last = Date.now();
+    const t = d.totals || {}, days = d.days || [];
+    const green = cv('--forest', '#2f6b4f'), blue = cv('--ocean', '#1c7fb8');
+    const fade = (hex, a) => hex.startsWith('#') && hex.length === 7 ? hex + Math.round(a * 255).toString(16).padStart(2, '0') : hex;
+    const labels = days.map((x) => shortDate(x.d));
+
+    // KPI cards
+    setText('#stat-total-users', t.users ?? 0);
+    setText('#kpi-active-today', t.active_today ?? 0);
+    setSub('#kpi-active-sub', (t.active_7d ?? 0) + ' in the last 7 days');
+    setText('#stat-active-subs', t.active_subs ?? 0);
+    setSub('#kpi-subs-sub', t.users ? Math.round((t.active_subs / t.users) * 100) + '% of members' : '');
+    setText('#stat-new-week', t.new_7d ?? 0);
+    const diff = (t.new_7d || 0) - (t.new_prev_7d || 0);
+    setSub('#kpi-new-sub', diff === 0 ? 'same as last week' : (diff > 0 ? '▲ ' : '▼ ') + Math.abs(diff) + ' vs last week', diff > 0 ? 'up' : diff < 0 ? 'down' : '');
+    setText('#kpi-revenue', fmtMoney(t.revenue_cents));
+    setSub('#kpi-revenue-sub', (t.purchases ?? 0) + (t.purchases === 1 ? ' payment' : ' payments'));
+    setText('#stat-open-tickets', t.open_tickets ?? 0);
+    setSub('#kpi-tickets-sub', t.open_tickets ? 'needs a reply' : 'all caught up', t.open_tickets ? 'down' : 'up');
+    setText('#kpi-completions', t.completions_total ?? 0);
+    setSub('#kpi-users-sub', (t.new_7d ?? 0) + ' new this week');
+
+    // Charts
+    upsertChart('signups', '#chart-signups', '#cc-signups', 'line', labels, [{ label: 'Signups', data: days.map((x) => x.signups), borderColor: blue, backgroundColor: fade(blue, 0.14), fill: true, tension: 0.35, pointRadius: days.length > 40 ? 0 : 3, pointHoverRadius: 5, borderWidth: 2 }]);
+    upsertChart('active', '#chart-active', '#cc-active', 'line', labels, [{ label: 'Active members', data: days.map((x) => x.active), borderColor: green, backgroundColor: fade(green, 0.14), fill: true, tension: 0.35, pointRadius: days.length > 40 ? 0 : 3, pointHoverRadius: 5, borderWidth: 2 }]);
+    upsertChart('completions', '#chart-completions', '#cc-completions', 'bar', labels, [{ label: 'Lessons completed', data: days.map((x) => x.completions), backgroundColor: green, borderRadius: 4, maxBarThickness: 22 }]);
+    upsertChart('revenue', '#chart-revenue', '#cc-revenue', 'bar', labels, [{ label: 'Revenue', data: days.map((x) => (x.revenue_cents || 0) / 100), backgroundColor: '#b08a2e', borderRadius: 4, maxBarThickness: 22 }], {
+      yFmt: (v) => '$' + v, options: { plugins: { tooltip: { callbacks: { label: (c) => ' $' + c.parsed.y.toLocaleString('en-US') } } } } });
+
+    const stages = d.stages || [];
+    const stageLabels = stages.map((s) => 'Stage ' + s.module + ': ' + (MODULE_NAMES[s.module] || ''));
+    upsertChart('stages', '#chart-stages', '#cc-stages', 'bar', stageLabels, [
+      { label: 'Started', data: stages.map((s) => s.started), backgroundColor: fade(blue, 0.35), borderRadius: 4 },
+      { label: 'Finished', data: stages.map((s) => s.completed), backgroundColor: green, borderRadius: 4 },
+    ], { legend: true, options: { indexAxis: 'y', scales: { x: { beginAtZero: true, grid: { color: cv('--line', '#e3e6ea') }, border: { display: false }, ticks: { precision: 0, color: cv('--slate', '#5b6b7a') } }, y: { grid: { display: false }, border: { display: false }, ticks: { color: cv('--ink', '#14202b'), font: { family: 'Inter, sans-serif', size: 12 } } } } } });
+
+    const names = { active: 'Active', expired: 'Expired', none: 'No plan', canceled: 'Canceled', cancelled: 'Canceled', inactive: 'Inactive', past_due: 'Past due', pending: 'Pending' };
+    const plans = d.plans || [];
+    upsertChart('status', '#chart-status', '#cc-status', 'doughnut', plans.map((x) => names[x.status] || (String(x.status).charAt(0).toUpperCase() + String(x.status).slice(1))), [{ data: plans.map((x) => x.n), backgroundColor: [green, blue, '#b08a2e', '#b3492f', '#7b8794', '#5a4a9c'], borderWidth: 2, borderColor: cv('--surface', '#fff') }], { legend: true, options: { cutout: '62%' } });
+
+    // Activity feed
+    const feed = document.querySelector('#activity-feed');
+    if (feed) {
+      const items = d.activity || [];
+      feed.innerHTML = items.length ? items.slice(0, 10).map((a) => {
+        const who = escapeHtml(a.who || 'Someone');
+        const text = a.type === 'signup' ? `<strong>${who}</strong> joined`
+          : a.type === 'lesson' ? `<strong>${who}</strong> finished <em>${escapeHtml(a.detail || 'a lesson')}</em>`
+          : `<strong>${who}</strong> paid ${fmtMoney(a.detail)}`;
+        const ic = a.type === 'signup' ? '+' : a.type === 'lesson' ? '✓' : '$';
+        return `<div class="feed-item"><span class="feed-ic ${a.type}" aria-hidden="true">${ic}</span><span>${text}</span><span class="feed-time">${ago(a.at)}</span></div>`;
+      }).join('') : '<p class="empty-state">Nothing yet. New signups, lessons, and payments will appear here live.</p>';
+    }
+    updateLiveText();
+  }
+
+  function updateLiveText() {
+    const pill = document.querySelector('#live-pill'), txt = document.querySelector('#live-text');
+    if (!pill || !txt) return;
+    const paused = document.hidden;
+    pill.classList.toggle('paused', paused);
+    if (paused) { txt.textContent = 'Paused (tab in background)'; return; }
+    if (!dash.last) { txt.textContent = 'Loading…'; return; }
+    const sec = Math.round((Date.now() - dash.last) / 1000);
+    txt.textContent = 'Live · updated ' + (sec < 5 ? 'just now' : sec + 's ago');
+  }
+
+  async function loadDashboard() {
+    if (dash.busy) return;
+    dash.busy = true;
+    try {
+      const { data, error } = await supabaseClient.rpc('admin_dashboard_stats', { p_days: dash.days });
+      if (error) { setText('#live-text', 'Could not load live stats: ' + error.message); return; }
+      renderDashboard(data);
+    } finally { dash.busy = false; }
+  }
+
+  function startLive() {
+    stopLive();
+    loadDashboard();
+    dash.timer = setInterval(() => { if (!document.hidden) loadDashboard(); }, 30000);
+    dash.tick = setInterval(updateLiveText, 1000);
+    if (!dash.channel && supabaseClient.channel) {
+      try {
+        const kick = () => { clearTimeout(dash.debounce); dash.debounce = setTimeout(() => { if (document.querySelector('[data-panel="overview"]')?.classList.contains('active')) loadDashboard(); }, 1500); };
+        dash.channel = supabaseClient.channel('admin-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, kick)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'lesson_progress' }, kick)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_submissions' }, kick)
+          .subscribe();
+      } catch (e) { /* polling still keeps it fresh */ }
+    }
+  }
+  function stopLive() { clearInterval(dash.timer); clearInterval(dash.tick); dash.timer = dash.tick = null; }
+
+  document.addEventListener('visibilitychange', () => { updateLiveText(); if (!document.hidden && dash.timer) loadDashboard(); });
+  document.querySelector('#dash-refresh')?.addEventListener('click', loadDashboard);
+  document.querySelector('#range-seg')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-range]'); if (!b) return;
+    dash.days = +b.dataset.range;
+    document.querySelectorAll('#range-seg button').forEach((x) => x.classList.toggle('on', x === b));
+    loadDashboard();
+  });
+
   // ---- Overview / analytics --------------------------------------------
   async function loadOverview() {
+    startLive();
     const setStat = (id, value) => {
       const el = document.querySelector(id);
       if (el) el.textContent = value;
     };
-
-    const { count: totalUsers } = await supabaseClient.from('profiles').select('*', { count: 'exact', head: true });
-    setStat('#stat-total-users', totalUsers ?? 0);
-
-    const { count: activeSubs } = await supabaseClient.from('profiles').select('*', { count: 'exact', head: true }).eq('subscription_status', 'active');
-    setStat('#stat-active-subs', activeSubs ?? 0);
-
-    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const { count: newWeek } = await supabaseClient.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', weekAgo);
-    setStat('#stat-new-week', newWeek ?? 0);
-
-    const monthStart = new Date();
-    monthStart.setDate(1);
-    monthStart.setHours(0, 0, 0, 0);
-    const { count: newMonth } = await supabaseClient.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', monthStart.toISOString());
-    setStat('#stat-new-month', newMonth ?? 0);
-
-    const { count: openTickets } = await supabaseClient.from('contact_submissions').select('*', { count: 'exact', head: true }).eq('status', 'open');
-    setStat('#stat-open-tickets', openTickets ?? 0);
 
     const { count: publishedLessons } = await supabaseClient.from('lessons').select('*', { count: 'exact', head: true }).eq('published', true);
     setStat('#stat-lessons', publishedLessons ?? 0);
