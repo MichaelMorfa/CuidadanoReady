@@ -192,9 +192,13 @@ body[data-area="course"] .module-nav-badge.locked{background:transparent;color:v
 
 #lx .aplayer{ display: flex; align-items: center; gap: 12px; margin: 0 0 18px; flex-wrap: wrap; }
 #lx .aplayer .audio{ flex: 0 0 auto; }
-#lx .aseek{ flex: 1 1 140px; min-width: 120px; height: 6px; border-radius: 999px; appearance: none; -webkit-appearance: none; cursor: pointer; background: linear-gradient(to right, var(--forest) var(--p, 0%), color-mix(in srgb, var(--forest) 18%, var(--paper)) var(--p, 0%)); }
+#lx .aseek{ --th: 18px; --fill: var(--forest); --rest: color-mix(in srgb, var(--forest) 18%, var(--paper)); flex: 1 1 140px; min-width: 120px; height: var(--th); margin: 0; padding: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
 #lx .aseek:disabled{ opacity: .45; cursor: default; }
-#lx .aseek:focus-visible{ outline: 3px solid color-mix(in srgb, var(--forest) 40%, transparent); outline-offset: 4px; }
-#lx .aseek::-webkit-slider-thumb{ -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--forest); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--forest); }
-#lx .aseek::-moz-range-thumb{ width: 16px; height: 16px; border-radius: 50%; background: var(--forest); border: 2px solid var(--paper); }
+#lx .aseek:focus-visible{ outline: 3px solid color-mix(in srgb, var(--forest) 40%, transparent); outline-offset: 4px; border-radius: 999px; }
+/* fill ends exactly at the centre of the thumb: thumb centre = th/2 + p * (width - th) */
+#lx .aseek::-webkit-slider-runnable-track{ height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--fill) 0, var(--fill) calc(var(--th) / 2 + (100% - var(--th)) * var(--p, 0)), var(--rest) calc(var(--th) / 2 + (100% - var(--th)) * var(--p, 0)), var(--rest) 100%); }
+#lx .aseek::-webkit-slider-thumb{ -webkit-appearance: none; box-sizing: border-box; width: var(--th); height: var(--th); margin-top: calc((6px - var(--th)) / 2); border-radius: 50%; background: var(--fill); border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--fill); }
+#lx .aseek::-moz-range-track{ height: 6px; border-radius: 999px; background: var(--rest); }
+#lx .aseek::-moz-range-progress{ height: 6px; border-radius: 999px; background: var(--fill); }
+#lx .aseek::-moz-range-thumb{ box-sizing: border-box; width: var(--th); height: var(--th); border-radius: 50%; background: var(--fill); border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--fill); }
 #lx .atime{ font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--slate, #5b6b7a); min-width: 84px; text-align: right; }

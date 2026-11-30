@@ -62,7 +62,7 @@
       root.querySelectorAll('.aplayer').forEach((pl) => {
         const mine = pl.dataset.lxAp === A.url, sk = pl.querySelector('.aseek'), tm = pl.querySelector('.atime');
         const d = mine && isFinite(A.el.duration) ? A.el.duration : 0, c = mine ? A.el.currentTime : 0;
-        sk.disabled = !d; sk.max = d || 0; if (!pl.dataset.drag) sk.value = c; sk.style.setProperty('--p', d ? (c / d * 100) + '%' : '0%');
+        sk.disabled = !d; sk.max = d || 0; if (!pl.dataset.drag) sk.value = c; sk.style.setProperty('--p', d ? String(Math.min(1, c / d)) : '0');
         tm.textContent = fmt(c) + ' / ' + fmt(d);
       });
     }
