@@ -1337,3 +1337,16 @@ tr:last-child td { border-bottom: none; }
   max-width: 480px;
   margin: 0 auto;
 }
+
+/* Sidebar: larger, darker, bolder labels so navigation reads clearly. */
+.app-nav a { font-size: 1.02rem; font-weight: 600; color: var(--ink); padding-top: 11px; padding-bottom: 11px; }
+.app-nav a:hover { color: var(--ocean); }
+.app-nav a.active { font-weight: 700; }
+.app-nav-group h4 { font-size: 0.78rem; font-weight: 700; color: var(--ink); letter-spacing: 0.07em; }
+.module-nav-link { font-weight: 700; }
+.lesson-sub-list li a { font-size: 0.94rem; font-weight: 500; color: var(--ink); }
+.lesson-sub-list li a.current { color: var(--forest); }
+.lesson-sub-list li a.current .lesson-sub-title { font-weight: 700; }
+.lesson-sub-label { font-size: 0.7rem; opacity: 0.9; }
+.module-nav-badge { width: 24px; height: 24px; font-size: 0.72rem; }
+.app-sidebar { width: 264px; }
