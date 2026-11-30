@@ -10,8 +10,9 @@ const MODULE_NAMES = {
   3: 'N-400 Application',
   4: 'Biometrics',
   5: 'Interview & Exam Prep',
-  6: 'The Interview',
-  7: 'Oath Ceremony',
+  6: 'The Civics Test: Learn the 128',
+  7: 'The Interview',
+  8: 'Oath Ceremony',
 };
 
 const FLASHCARD_TEST_NAMES = {

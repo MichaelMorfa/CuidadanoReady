@@ -11,7 +11,7 @@
    (no refetch) via the 'ciudadanoready:langchange' event app.js fires.
    ========================================================================== */
 
-const TOTAL_MODULES = 7;
+const TOTAL_MODULES = 8;
 
 // A module's quiz (shown only on the last lesson of that module, see
 // initLessonPage/renderLessonPage) must be passed at this ratio or better
@@ -30,8 +30,9 @@ const MODULE_NAMES = {
   3: { en: 'N-400 Application', es: 'Solicitud N-400' },
   4: { en: 'Biometrics', es: 'Datos Biométricos' },
   5: { en: 'Interview & Exam Prep', es: 'Preparación para la Entrevista y el Examen' },
-  6: { en: 'The Interview', es: 'La Entrevista' },
-  7: { en: 'Oath Ceremony', es: 'Ceremonia de Juramentación' },
+  6: { en: 'The Civics Test: Learn the 128', es: 'La Prueba de Educación Cívica: Aprenda las 128' },
+  7: { en: 'The Interview', es: 'La Entrevista' },
+  8: { en: 'Oath Ceremony', es: 'Ceremonia de Juramentación' },
 };
 
 // Bilingual words used inside JS-generated dashboard strings (e.g.
@@ -95,11 +96,11 @@ function setCachedContent(key, data) {
 // Replaces the ~8 identical `lessons` fetches spread across every member
 // page's init function.
 async function fetchPublishedLessons() {
-  const cached = getCachedContent('lessons');
+  const cached = getCachedContent('lessons:v2');
   if (cached) return cached;
   const { data } = await supabaseClient.from('lessons').select('*').eq('published', true).order('module_number').order('sort_order');
   const lessons = data || [];
-  setCachedContent('lessons', lessons);
+  setCachedContent('lessons:v2', lessons);
   return lessons;
 }
 
@@ -179,7 +180,7 @@ function renderLessonBody(text) {
 
 // `linkable` turns each module circle into a click target that jumps to
 // that module's first lesson, same destination the sidebar module nav
-// already uses -- so numbers 1-7 on the Dashboard's "Your Path" row take
+// already uses -- so numbers 1-8 on the Dashboard's "Your Path" row take
 // you straight to that stage instead of being purely decorative. Locked
 // modules stay non-interactive (matches renderModuleNav's lock treatment).
 function renderStampPath(selector, lessons, completedIds, currentLesson, small, linkable) {
@@ -281,6 +282,8 @@ const ICON_FLAME_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" h
 const ICON_RIBBON_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-left:6px;"><circle cx="12" cy="8" r="6"></circle><path d="m9 14-2 8 5-3 5 3-2-8"></path></svg>';
 const ICON_VIDEO_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>';
 
+let navCurrentCollapsed = false;
+
 function renderModuleNav(selector, lessons, completedIds, expandLesson) {
   const nav = document.querySelector(selector);
   if (!nav) return;
@@ -296,7 +299,9 @@ function renderModuleNav(selector, lessons, completedIds, expandLesson) {
     }
     const allDone = moduleLessons.every((l) => completedIds.has(l.id));
     const unlocked = isModuleUnlocked(m, lessons, completedIds);
-    const isExpanded = expandLesson && expandLesson.module_number === m;
+    const isCurrentModule = !!(expandLesson && expandLesson.module_number === m);
+    const isExpanded = isCurrentModule && !navCurrentCollapsed;
+    const doneCount = moduleLessons.filter((l) => completedIds.has(l.id)).length;
     const firstLesson = moduleLessons[0];
     const lessonWord = lang === 'es' ? 'Lección' : 'Lesson';
 
@@ -307,7 +312,7 @@ function renderModuleNav(selector, lessons, completedIds, expandLesson) {
       continue;
     }
 
-    html += `<li><a href="lesson.html?id=${firstLesson.id}" class="module-nav-link ${isExpanded ? 'active' : ''}"><span class="module-nav-badge${allDone ? ' done' : ''}" aria-hidden="true">${allDone ? '✓' : m}</span><span class="sr-only">${lang === 'es' ? 'Módulo' : 'Module'} ${m}${allDone ? ', ' + doneWord.toLowerCase() : ''}: </span>${escapeHtml(moduleName(m))}</a>`;
+    html += `<li><a href="lesson.html?id=${firstLesson.id}" class="module-nav-link ${isCurrentModule ? 'active' : ''}"${isCurrentModule ? ` aria-expanded="${isExpanded}"` : ''}><span class="module-nav-badge${allDone ? ' done' : ''}" aria-hidden="true">${allDone ? '✓' : m}</span><span class="sr-only">${lang === 'es' ? 'Módulo' : 'Module'} ${m}${allDone ? ', ' + doneWord.toLowerCase() : ''}: </span>${escapeHtml(moduleName(m))}${isCurrentModule ? `<span class="module-nav-count">${doneCount}/${moduleLessons.length}</span>` : ''}</a>`;
     if (isExpanded) {
       html += '<ul class="lesson-sub-list">';
       moduleLessons.forEach((l, i) => {
@@ -325,6 +330,17 @@ function renderModuleNav(selector, lessons, completedIds, expandLesson) {
     html += '</li>';
   }
   nav.innerHTML = html;
+  // The stage you are in can be collapsed to a single row (and reopened) by clicking it.
+  const activeLink = nav.querySelector('.module-nav-link.active');
+  if (activeLink && expandLesson) {
+    activeLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      navCurrentCollapsed = !navCurrentCollapsed;
+      renderModuleNav(selector, lessons, completedIds, expandLesson);
+      const again = document.querySelector(selector + ' .module-nav-link.active');
+      if (again) again.focus();
+    });
+  }
 }
 
 function buildVideoEmbed(url) {
@@ -1062,7 +1078,7 @@ function currentLessonAudioUrl() {
 function updateLessonAudioUI() {
   const bar = document.querySelector('#lesson-audio-bar');
   if (!bar) return;
-  const hasAnyAudio = !!(lessonCache && lessonCache.lesson && (lessonCache.lesson.audio_url || lessonCache.lesson.audio_url_es));
+  const hasAnyAudio = !!(lessonCache && lessonCache.lesson && (lessonCache.lesson.audio_url || lessonCache.lesson.audio_url_es)) && !lessonNarrationOff(lessonCache.lesson);
   if (!hasAnyAudio) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
 
@@ -1201,6 +1217,42 @@ function initLessonAudioControls() {
 
 let lessonCache = null;
 
+// ---- New lesson layout (lessons.layout jsonb) ---------------------------
+// Lessons with a layout render section-by-section through lesson-experience.js.
+// Lessons without one keep the original markdown renderer, so nothing breaks if
+// a row has no layout. layout.narration === false hides the old narration bar for
+// lessons whose recording no longer matches the edited text (files are kept).
+function lessonLayout(lesson) {
+  const lay = lesson && lesson.layout;
+  return (lay && lay.v === 1 && Array.isArray(lay.sections) && lay.sections.length && window.LessonExperience) ? lay : null;
+}
+function lessonNarrationOff(lesson) {
+  return !!(lesson && lesson.layout && lesson.layout.narration === false);
+}
+function layoutQuestionNumbers(lay) {
+  const out = new Set();
+  (lay.sections || []).forEach((sec) => (sec.blocks || []).forEach((b) => { if (b.t === 'tc') (b.q || []).forEach((n) => out.add(n)); }));
+  return [...out];
+}
+// Official 128-question data for a lesson, straight from the flashcards table (same
+// rows, wording and recordings the Flashcards page uses), keyed by official number.
+async function fetchLessonQuestionData(lay) {
+  const nums = layoutQuestionNumbers(lay);
+  if (!nums.length) return {};
+  const { data } = await fetchFlashcardBank('test_128');
+  const qa = {};
+  (data || []).forEach((c) => {
+    if (!nums.includes(c.sort_order)) return;
+    const split = (x) => String(x || '').split('\n').map((v) => v.trim()).filter(Boolean);
+    qa[c.sort_order] = {
+      q: { en: c.question || '', es: c.question_es || '' },
+      a: { en: split(c.answer), es: split(c.answer_es) },
+      audio: { q: { en: c.audio_question_en || null, es: c.audio_question_es || null }, a: { en: c.audio_answer_en || null, es: c.audio_answer_es || null } }
+    };
+  });
+  return qa;
+}
+
 function renderLessonPage() {
   if (!lessonCache) return;
   const { lessons, lesson, completedIds, moduleQuizQs, moduleQuizAttempts, isLastLessonOfModule, userId } = lessonCache;
@@ -1223,7 +1275,13 @@ function renderLessonPage() {
   document.querySelector('#lesson-badge').textContent = `${lessonWord} ${idxInModule + 1} ${ofWord} ${moduleLessons.length}`;
   document.querySelector('#lesson-title-h1').textContent = localize(lesson, 'title');
 
-  document.querySelector('#lesson-content').innerHTML = renderLessonBody(localize(lesson, 'content'));
+  const lay = lessonLayout(lesson);
+  const contentCard = document.querySelector('#lesson-content-card');
+  if (!lay) {
+    if (window.LessonExperience) window.LessonExperience.unmount();
+    if (contentCard) contentCard.classList.remove('lx-mode');
+    document.querySelector('#lesson-content').innerHTML = renderLessonBody(localize(lesson, 'content'));
+  }
 
   const requiresQuizPass = isLastLessonOfModule && moduleQuizQs && moduleQuizQs.length > 0;
   // Once passed, always passed, a later low-scoring practice retake never
@@ -1245,7 +1303,8 @@ function renderLessonPage() {
     const videoWrap = document.querySelector('#lesson-video-wrap');
     const videoPlaceholder = document.querySelector('#lesson-video-placeholder');
     const lessonVideoUrl = localize(lesson, 'video_url');
-    if (lessonVideoUrl) {
+    const layoutHasVideo = !!(lay && JSON.stringify(lay.sections).indexOf('"t":"video"') !== -1);
+    if (lessonVideoUrl && !layoutHasVideo) {
       videoWrap.style.display = 'block';
       videoWrap.innerHTML = buildVideoEmbed(lessonVideoUrl);
       videoPlaceholder.style.display = 'none';
@@ -1361,6 +1420,68 @@ function renderLessonPage() {
     }
   }
 
+  // ---- New section-by-section lesson layout --------------------------------
+  const actionsRow = document.querySelector('#lesson-actions-row');
+  const layoutActive = !!lay && showReading;
+  if (actionsRow) actionsRow.style.display = layoutActive ? 'none' : '';
+  if (lay && !showReading) {
+    window.LessonExperience.unmount();
+    lessonCache.lxMounted = null;
+  }
+  if (layoutActive) {
+    const LX = window.LessonExperience;
+    const lxL = lang === 'es'
+      ? { next: 'Siguiente lección', back: 'Volver al panel', takeQuiz: 'Tomar el cuestionario del módulo' }
+      : { next: 'Next lesson', back: 'Back to Dashboard', takeQuiz: 'Take the module quiz' };
+    const saveDone = async () => {
+      if (completedIds.has(lesson.id)) return true;
+      completedIds.add(lesson.id);
+      const { error } = await supabaseClient.from('lesson_progress').upsert({ user_id: userId, lesson_id: lesson.id }, { onConflict: 'user_id,lesson_id' });
+      if (error) { completedIds.delete(lesson.id); return false; }
+      renderModuleNav('#lesson-module-nav', lessons, completedIds, lesson);
+      renderStampPath('#lesson-stamp-path', lessons, completedIds, lesson, true);
+      return true;
+    };
+    // Returned from the module quiz after finishing the reading: now that it is passed, record completion.
+    if (lessonCache.readFinished === lesson.id && alreadyPassedQuiz) saveDone();
+    const resumeFinished = lessonCache.readFinished === lesson.id && !needsToTakeQuiz;
+    const cur = LX.current();
+    if (cur && lessonCache.lxMounted === lesson.id) {
+      cur.rerender();
+    } else {
+      if (contentCard) contentCard.classList.add('lx-mode');
+      lessonCache.lxMounted = lesson.id;
+      LX.mount({
+        root: document.querySelector('#lesson-content'),
+        layout: lay,
+        lessonId: lesson.id,
+        qa: lessonCache.qa || {},
+        getLang: () => (window.getCurrentLang ? window.getCurrentLang() : 'en'),
+        startFinished: resumeFinished,
+        prevHref: prevLesson ? 'lesson.html?id=' + prevLesson.id : null,
+        videoUrls: (lesson.video_url || lesson.video_url_es) ? { en: lesson.video_url || lesson.video_url_es, es: lesson.video_url_es || lesson.video_url } : null,
+        buildVideo: buildVideoEmbed,
+        finishInfo: () => (needsToTakeQuiz
+          ? { label: lxL.takeQuiz, note: (labels[window.getCurrentLang ? window.getCurrentLang() : 'en'] || labels.en).intro(moduleQuizQs.length, Math.round(MODULE_QUIZ_PASS_RATIO * 100)) }
+          : { label: nextLesson ? lxL.next : lxL.back, note: '' }),
+        onFinish: () => { lessonCache.readFinished = lesson.id; if (!needsToTakeQuiz) saveDone(); },
+        onNext: async (btn) => {
+          if (needsToTakeQuiz) {
+            lessonCache.quizViewActive = true;
+            lessonCache.lxMounted = null;
+            renderLessonPage();
+            smoothScrollTo({ top: 0 });
+            return;
+          }
+          if (btn) btn.setAttribute('aria-busy', 'true');
+          const ok = await saveDone();
+          if (!ok) { if (btn) btn.removeAttribute('aria-busy'); return; }
+          window.location.href = nextLesson ? ('lesson.html?id=' + nextLesson.id) : 'dashboard.html';
+        }
+      });
+    }
+  }
+
   renderModuleNav('#lesson-module-nav', lessons, completedIds, lesson);
 }
 
@@ -1438,7 +1559,11 @@ async function initLessonPage() {
     moduleQuizAttempts = attemptRows || [];
   }
 
-  lessonCache = { lessons, lesson, completedIds, moduleQuizQs, moduleQuizAttempts, isLastLessonOfModule, userId, quizViewActive: false };
+  lessonCache = { lessons, lesson, completedIds, moduleQuizQs, moduleQuizAttempts, isLastLessonOfModule, userId, quizViewActive: false, qa: {}, readFinished: null, lxMounted: null };
+  const lxLayout = lessonLayout(lesson);
+  if (lxLayout) {
+    try { lessonCache.qa = await fetchLessonQuestionData(lxLayout); } catch (e) { lessonCache.qa = {}; }
+  }
   lessonAudioState.lang = window.getCurrentLang ? window.getCurrentLang() : 'en';
   initLessonAudioControls();
   renderLessonPage();
@@ -3021,7 +3146,7 @@ function evaluateAchievements(cache) {
     streak_3: cache.streak >= 3,
     streak_7: cache.streak >= 7,
     halfway_course: cache.courseCompletionPct >= 50,
-    all_quizzes_passed: cache.quizPassedCount >= 7,
+    all_quizzes_passed: cache.quizPassedCount >= TOTAL_MODULES,
     vocab_25: cache.flashcardBanks.some((b) => b.correct >= 25),
     kyc_5: cache.kycCompletedCount >= 5,
     daily_practice_5: cache.dailyPracticeCount >= 5,
@@ -3129,7 +3254,7 @@ async function initAchievementsPage() {
 
 // ==========================================================================
 // "Know Your Country", 40-lesson narrative U.S. history section.
-// Separate from the 7-stage naturalization process modules: this is
+// Separate from the 8-stage naturalization process modules: this is
 // supplementary background reading (the "why" behind the civics
 // questions), not a required sequential step, so it lives on its own page
 // with its own simple read/unread tracking (country_lesson_progress),
@@ -4274,11 +4399,11 @@ function updateVocabSearchPlaceholder() {
 const DP_COUNTS = { vocab: 4, quiz: 3, reading: 3 };
 
 async function fetchAllQuizQuestions() {
-  const cached = getCachedContent('quiz_questions_all');
+  const cached = getCachedContent('quiz_questions_all:v2');
   if (cached) return cached;
   const { data } = await supabaseClient.from('quiz_questions').select('*').eq('published', true).order('module_number');
   const items = data || [];
-  setCachedContent('quiz_questions_all', items);
+  setCachedContent('quiz_questions_all:v2', items);
   return items;
 }
 
