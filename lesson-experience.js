@@ -122,7 +122,7 @@
     }
     function renderSection(s, i) {
       const last = i === NS - 1;
-      const a = audBtn(s);
+      const a = audBtn(s, 'listenSection');
       const head = s.heading ? `<header class="sec-head"><h2 class="sec-title" id="lx-sech-${i}" tabindex="-1">${esc(t(s.heading))}</h2>${a}</header>` : (a ? `<header class="sec-head">${a}</header>` : '');
       let h = `<article class="sec${fr('sec')}" id="lx-sec-${i}">${head}<div class="sec-body">`;
       blocksOf(s).forEach((b) => {

@@ -96,11 +96,11 @@ function setCachedContent(key, data) {
 // Replaces the ~8 identical `lessons` fetches spread across every member
 // page's init function.
 async function fetchPublishedLessons() {
-  const cached = getCachedContent('lessons:v2');
+  const cached = getCachedContent('lessons:v3');
   if (cached) return cached;
   const { data } = await supabaseClient.from('lessons').select('*').eq('published', true).order('module_number').order('sort_order');
   const lessons = data || [];
-  setCachedContent('lessons:v2', lessons);
+  setCachedContent('lessons:v3', lessons);
   return lessons;
 }
 
