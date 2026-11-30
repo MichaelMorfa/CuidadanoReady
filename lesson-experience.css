@@ -31,7 +31,7 @@ html[data-theme="dark"] #lx{ --ink: #E7E9EC; --paper: #14171B; --paper-dim: #1B1
 #lx, #lx *{ transition: none !important; scroll-behavior: auto !important; }}
 #lx .lesson-col{ max-width: var(--read); margin: 0 auto; text-align: left; }
 #lx .lh{ margin: 0 0 8px; }
-#lx .lh h1{ font-family: var(--font-serif); font-size: 2rem; line-height: 1.2; font-weight: 600; margin: 0 0 16px; color: var(--ink); }
+#lx .lh h1{ font-family: var(--font-sans); font-size: 2rem; line-height: 1.2; font-weight: 700; margin: 0 0 16px; color: var(--ink); }
 #lx .lp-text{ margin: 0 0 8px; font-size: 0.95rem; color: var(--slate); }
 #lx .lp-bar{ height: 4px; border-radius: 999px; background: var(--hair); overflow: hidden; }
 #lx .lp-bar i{ display: block; height: 100%; background: var(--forest); border-radius: 999px; transition: width 0.3s ease; }
@@ -40,7 +40,7 @@ html[data-theme="dark"] #lx{ --ink: #E7E9EC; --paper: #14171B; --paper-dim: #1B1
 #lx .narr{ margin: 16px 0 0; display: flex; gap: 8px; align-items: center; }
 #lx .sec{ padding: 32px 0 0; }
 #lx .sec-head{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; }
-#lx .sec-title{ font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.25; font-weight: 600; margin: 0; color: var(--ink); outline: none; }
+#lx .sec-title{ font-family: var(--font-sans); font-size: 1.5rem; line-height: 1.25; font-weight: 700; margin: 0; color: var(--ink); outline: none; }
 #lx .sec-lead{ flex-basis: 100%; margin: 0; font-size: 1rem; color: var(--slate); }
 #lx .sec-body p{ font-size: 1.125rem; line-height: 1.7; margin: 0 0 16px; color: var(--ink); }
 #lx .sec-body strong{ font-weight: 600; }
@@ -73,7 +73,7 @@ html[data-theme="dark"] #lx{ --ink: #E7E9EC; --paper: #14171B; --paper-dim: #1B1
 #lx .tc-badge{ margin-left: auto; font-size: 0.875rem; font-weight: 600; color: var(--forest); }
 #lx .tc-intro{ margin: 0 0 20px; font-size: 1rem; line-height: 1.5; color: var(--slate); }
 #lx .tc-q + .tc-q{ margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--hair); }
-#lx .tc-question{ margin: 0; font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.3; font-weight: 600; color: var(--ink); }
+#lx .tc-question{ margin: 0; font-family: var(--font-sans); font-size: 1.5rem; line-height: 1.3; font-weight: 700; color: var(--ink); }
 #lx .tc-es{ margin: 8px 0 0; font-size: 1.0625rem; line-height: 1.45; color: var(--slate); }
 #lx .tc-es small{ display: block; margin-bottom: 2px; font-size: 0.875rem; }
 #lx .tc-note{ margin: 8px 0 0; font-size: 0.95rem; color: var(--slate); }
@@ -142,7 +142,7 @@ html[data-theme="dark"] #lx{ --ink: #E7E9EC; --paper: #14171B; --paper-dim: #1B1
 #lx .dock .b-primary{ min-width: 160px; min-height: 52px; font-size: 1.0625rem; }
 #lx .finish{ padding: 32px 0 0; outline: none; }
 #lx .finish-mark{ width: 48px; height: 48px; border-radius: 50%; background: var(--forest); color: var(--paper); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
-#lx .finish h2{ font-family: var(--font-serif); font-size: 2rem; line-height: 1.2; font-weight: 600; margin: 0 0 24px; }
+#lx .finish h2{ font-family: var(--font-sans); font-size: 2rem; line-height: 1.2; font-weight: 700; margin: 0 0 24px; }
 #lx .finish-stats{ list-style: none; display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 32px; padding: 0; }
 #lx .finish-stats li{ display: flex; flex-direction: column; gap: 2px; }
 #lx .finish-stats b{ font-family: var(--font-serif); font-size: 2rem; line-height: 1.1; font-weight: 600; }
@@ -187,3 +187,5 @@ html[data-theme="dark"] #lx{ --ink: #E7E9EC; --paper: #14171B; --paper-dim: #1B1
 body[data-area="course"] .module-nav-badge{background:var(--area-accent);border-color:var(--area-accent);color:#fff;}
 body[data-area="course"] .module-nav-badge.locked{background:transparent;color:var(--slate);border-color:var(--line,#C9CED6)}
 .module-nav-count{margin-left:auto;padding-left:8px;white-space:nowrap;font-size:0.8rem;color:var(--slate)}
+
+#lx .lh h1, #lx .sec-title, #lx .tc-question, #lx .finish h2{ letter-spacing: -0.01em; }
