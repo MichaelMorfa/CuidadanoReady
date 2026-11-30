@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Curriculum | Ciudadano Ready</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Page is centered end to end (hero copy + stat strip), except feature
+     cards, which stay left-aligned internally for readability even though
+     their grid sits in a centered page. */
+  .hero-intro { text-align: center; }
+  .hero-intro p { max-width: 620px; margin-left: auto; margin-right: auto; }
+
+  /* The feature grid intentionally breaks out wider than the rest of the
+     page's content column (which stays narrow for readability) -- this is
+     the page's actual sales pitch, so it gets more visual room to breathe
+     and reads as a distinct, richer showcase rather than another text block. */
+  .container-wide { max-width: 1320px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* "Everything included" feature grid -- the practice system is the real
+     depth of the product (the 8-stage course itself is a short, focused
+     walkthrough of the application process by design), so this gets equal
+     billing to the stage-by-stage breakdown rather than being buried. */
+  .feature-tile { text-align: left; padding: 18px !important; }
+  .feature-tile .feature-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%; margin-bottom: 10px;
+    background: #F0F6F2; color: var(--forest); flex-shrink: 0;
+  }
+  .feature-tile .feature-icon svg { width: 17px; height: 17px; }
+  .feature-tile h3 { font-size: 0.94rem; margin: 0 0 4px; }
+  .feature-tile p { margin: 0; font-size: 0.82rem; line-height: 1.45; }
+  .grid.feature-grid { gap: 14px; }
+
+  .stat-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; margin: 24px 0 4px; text-align: center; }
+  .stat-strip .stat-num { font-family: var(--font-serif); font-weight: 700; font-size: 2rem; color: var(--forest); line-height: 1; }
+  .stat-strip .stat-lbl { font-size: 0.82rem; color: var(--slate); margin-top: 4px; }
+</style>
+<meta name="description" content="Eight stages, one clear path to citizenship. See everything the Ciudadano Ready course covers.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ciudadano Ready">
+<meta property="og:title" content="Course Curriculum | Ciudadano Ready">
+<meta property="og:description" content="Eight stages, one clear path to citizenship. See everything the Ciudadano Ready course covers.">
+<meta property="og:image" content="https://ciudadanoready.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:url" content="https://ciudadanoready.com/course.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Course Curriculum | Ciudadano Ready">
+<meta name="twitter:description" content="Eight stages, one clear path to citizenship. See everything the Ciudadano Ready course covers.">
+<meta name="twitter:image" content="https://ciudadanoready.com/og-image.png">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="logo">Ciudadano<span class="dot">Ready</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-en="Home" data-es="Inicio">Home</a></li>
+      <li><a href="course.html" class="active" data-en="Course" data-es="Curso">Course</a></li>
+      <li><a href="blog.html" data-en="Blog" data-es="Blog">Blog</a></li>
+      <li><a href="faq.html" data-en="FAQ" data-es="Preguntas">FAQ</a></li>
+      <li><a href="contact.html" data-en="Contact" data-es="Contacto">Contact</a></li>
+      <li class="nav-login-mobile"><a href="login.html" data-en="Log In" data-es="Ingresar">Log In</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="lang-toggle">
+        <button data-lang-btn="en" class="active">EN</button>
+        <button data-lang-btn="es">ES</button>
+      </div>
+      <a href="login.html" class="btn btn-ghost btn-sm login-link" data-en="Log In" data-es="Ingresar">Log In</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+</header>
+
+<section class="section hero">
+  <div class="hero-flag-bg" aria-hidden="true">
+    <svg viewBox="0 0 190 100" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="flagWave" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" numOctaves="2" seed="7" result="noise">
+            <animate attributeName="baseFrequency" dur="9s" values="0.009 0.025;0.014 0.032;0.009 0.025" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <polygon id="flag-star" points="0,-3 0.71,-0.97 2.85,-0.97 1.15,0.37 1.76,2.43 0,1.15 -1.76,2.43 -1.15,0.37 -2.85,-0.97 -0.71,-0.97" fill="#FFFFFF" />
+        <pattern id="flag-stars" x="0" y="0" width="12.5" height="10.77" patternUnits="userSpaceOnUse">
+          <use href="#flag-star" x="3" y="3" />
+          <use href="#flag-star" x="9.5" y="8" />
+        </pattern>
+      </defs>
+      <g filter="url(#flagWave)">
+        <rect x="0" y="0" width="190" height="100" fill="#B22234" />
+        <rect x="0" y="7.69" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="23.08" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="38.46" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="53.85" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="69.23" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="84.62" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="0" width="76" height="53.85" fill="#3C3B6E" />
+        <rect x="0" y="0" width="76" height="53.85" fill="url(#flag-stars)" />
+      </g>
+    </svg>
+  </div>
+  <div class="container hero-intro">
+    <span class="eyebrow" data-en="THE PRACTICE SYSTEM" data-es="EL SISTEMA DE PRÁCTICA">THE PRACTICE SYSTEM</span>
+    <h1 data-en="Way more than a course." data-es="Mucho más que un curso.">Way more than a course.</h1>
+    <p data-en="Your actual N-400 application, mapped end to end into 8 clear stages, backed by a full bilingual practice system underneath: unlimited quizzes, flashcards, reading &amp; writing drills, and mock interviews, all narrated in English and Spanish." data-es="Tu solicitud N-400 real, mapeada de principio a fin en 8 etapas claras, respaldada por un sistema de práctica bilingüe completo: cuestionarios ilimitados, tarjetas de estudio, ejercicios de lectura y escritura, y entrevistas simuladas, todo narrado en inglés y español.">Your actual N-400 application, mapped end to end into 8 clear stages, backed by a full bilingual practice system underneath: unlimited quizzes, flashcards, reading &amp; writing drills, and mock interviews, all narrated in English and Spanish.</p>
+
+    <div class="stat-strip">
+      <div><div class="stat-num">100</div><div class="stat-lbl" data-en="official civics questions" data-es="preguntas oficiales de civismo">official civics questions</div></div>
+      <div><div class="stat-num">40</div><div class="stat-lbl" data-en="bonus U.S. history lessons" data-es="lecciones adicionales de historia de EE.&nbsp;UU.">bonus U.S. history lessons</div></div>
+      <div><div class="stat-num">2</div><div class="stat-lbl" data-en="languages, narrated throughout" data-es="idiomas, narrado en todo el curso">languages, narrated throughout</div></div>
+      <div><div class="stat-num">∞</div><div class="stat-lbl" data-en="practice attempts, no limits" data-es="intentos de práctica, sin límites">practice attempts, no limits</div></div>
+    </div>
+  </div>
+
+  <div class="container-wide" style="margin-top:24px;">
+    <div class="grid grid-4 feature-grid">
+      <div class="card card-pad feature-tile">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v21"/></svg></div>
+        <h3 data-en="The 8-stage roadmap" data-es="La hoja de ruta de 8 etapas">The 8-stage roadmap</h3>
+        <p class="small" data-en="Your actual N-400 application, mapped out end to end: Welcome, Eligibility, the N-400 itself, Biometrics, Interview &amp; Exam Prep, the Civics Test (all 128 questions), The Interview, and the Oath Ceremony." data-es="Tu solicitud N-400 real, mapeada de principio a fin: Bienvenida, Elegibilidad, el N-400 en sí, Datos Biométricos, Preparación para la Entrevista, la Prueba de Educación Cívica (las 128 preguntas), La Entrevista y la Ceremonia de Juramentación.">Your actual N-400 application, mapped out end to end: Welcome, Eligibility, the N-400 itself, Biometrics, Interview &amp; Exam Prep, the Civics Test (all 128 questions), The Interview, and the Oath Ceremony.</p>
+      </div>
+      <div class="card card-pad feature-tile">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></div>
+        <h3 data-en="Audio, everywhere" data-es="Audio, en todas partes">Audio, everywhere</h3>
+        <p class="small" data-en="Every lesson, quiz question, flashcard, and vocabulary word is narrated in English and Spanish, so you can listen and follow along." data-es="Cada lección, pregunta de cuestionario, tarjeta de estudio y palabra de vocabulario está narrada en inglés y español, para que puedas escuchar y seguir el ritmo.">Every lesson, quiz question, flashcard, and vocabulary word is narrated in English and Spanish, so you can listen and follow along.</p>
+      </div>
+      <div class="card card-pad feature-tile">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="10" rx="2"/><path d="M7 4h14v10"/></svg></div>
+        <h3 data-en="All 100 civics questions" data-es="Las 100 preguntas de civismo">All 100 civics questions</h3>
+        <p class="small" data-en="Every official USCIS flashcard bank, with mastery tracked question by question until you've got them cold." data-es="Cada banco oficial de tarjetas de USCIS, con dominio rastreado pregunta por pregunta hasta que las domines por completo.">Every official USCIS flashcard bank, with mastery tracked question by question until you've got them cold.</p>
+      </div>
+      <div class="card card-pad feature-tile">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M9 8h7M9 12h4"/></svg></div>
+        <h3 data-en="Reading &amp; writing practice" data-es="Práctica de lectura y escritura">Reading &amp; writing practice</h3>
+        <p class="small" data-en="Real audio playback of official test sentences, with a session review so you can see exactly what you got right." data-es="Reproducción de audio real de oraciones oficiales del examen, con una revisión de sesión para que veas exactamente qué respondiste bien.">Real audio playback of official test sentences, with a session review so you can see exactly what you got right.</p>
+      </div>
+      <div class="card card-pad feature-tile">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+        <h3 data-en="10 Minute English" data-es="10 Minutos de Inglés">10 Minute English</h3>
+        <p class="small" data-en="A quick daily practice game that builds your study streak and keeps your English sharp between lessons." data-es="Un juego rápido de práctica diaria que construye tu racha de estudio y mantiene tu inglés afilado entre lecciones.">A quick daily practice game that builds your study streak and keeps your English sharp between lessons.</p>
+      </div>
+      <div class="card card-pad feature-tile">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M9 22h6"/></svg></div>
+        <h3 data-en="Mock interview simulator" data-es="Simulador de entrevista">Mock interview simulator</h3>
+        <p class="small" data-en="Practice answering real interview-style questions, at your own pace, before the real thing." data-es="Practica respondiendo preguntas reales al estilo de la entrevista, a tu propio ritmo, antes de la entrevista real.">Practice answering real interview-style questions, at your own pace, before the real thing.</p>
+      </div>
+      <div class="card card-pad feature-tile">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v14H7l-3 3V4Z"/><path d="M8 9h8M8 13h5"/></svg></div>
+        <h3 data-en="40 bonus history lessons" data-es="40 lecciones adicionales de historia">40 bonus history lessons</h3>
+        <p class="small" data-en="&quot;Know Your Country&quot;: the story and context behind the civics questions, narrated bilingual, browse in any order." data-es="&quot;Conoce Tu País&quot;: la historia y el contexto detrás de las preguntas de civismo, narrado en ambos idiomas, explora en cualquier orden.">"Know Your Country": the story and context behind the civics questions, narrated bilingual, browse in any order.</p>
+      </div>
+      <div class="card card-pad feature-tile">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h4l10-10a2 2 0 0 0-4-4L3 13v4Z"/><path d="M14 6l4 4"/><path d="M4 21h16"/></svg></div>
+        <h3 data-en="Your Citizenship Study Score" data-es="Tu Puntaje de Estudio de Ciudadanía">Your Citizenship Study Score</h3>
+        <p class="small" data-en="One clear number that tracks your readiness across every stage, quiz, and practice session." data-es="Un número claro que rastrea tu preparación en cada etapa, cuestionario y sesión de práctica.">One clear number that tracks your readiness across every stage, quiz, and practice session.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card card-pad text-center" style="margin-top:24px; padding:24px; border-color:var(--ocean);">
+      <span class="eyebrow" style="margin-bottom:6px;" data-en="READY TO START?" data-es="¿LISTO PARA EMPEZAR?">READY TO START?</span>
+      <h2 style="margin-bottom:12px; font-size:1.3rem;" data-en="Your citizenship, one step closer, starting today." data-es="Tu ciudadanía, un paso más cerca, empezando hoy.">Your citizenship, one step closer, starting today.</h2>
+      <a href="account.html" class="btn btn-primary" data-en="Get Started to Unlock the Course" data-es="Comienza para desbloquear el curso">Get Started to Unlock the Course</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-disclaimer">
+      <strong>Legal disclaimer:</strong> Ciudadano Ready is an independent test-prep resource and is not a law firm. Nothing on this site constitutes legal advice. For legal advice about your immigration case, please contact a licensed immigration attorney.
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ciudadano Ready. All rights reserved.</span>
+      <span><a href="terms.html">Terms</a> · <a href="privacy-policy.html">Privacy</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

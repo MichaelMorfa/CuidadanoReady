@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CiudadanoReady | Naturalization Test Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<meta name="description" content="A step-by-step naturalization course built with an immigration attorney's office, covering everything from eligibility to your oath ceremony.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CiudadanoReady">
+<meta property="og:title" content="CiudadanoReady | U.S. Naturalization Test Prep">
+<meta property="og:description" content="A step-by-step naturalization course built with an immigration attorney's office, covering everything from eligibility to your oath ceremony.">
+<meta property="og:image" content="https://ciudadanoready.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:url" content="https://ciudadanoready.com/index.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CiudadanoReady | U.S. Naturalization Test Prep">
+<meta name="twitter:description" content="A step-by-step naturalization course built with an immigration attorney's office, covering everything from eligibility to your oath ceremony.">
+<meta name="twitter:image" content="https://ciudadanoready.com/og-image.png">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="logo">Ciudadano<span class="dot">Ready</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active" data-en="Home" data-es="Inicio">Home</a></li>
+      <li><a href="course.html" data-en="Course" data-es="Curso">Course</a></li>
+      <li><a href="blog.html" data-en="Blog" data-es="Blog">Blog</a></li>
+      <li><a href="faq.html" data-en="FAQ" data-es="Preguntas">FAQ</a></li>
+      <li><a href="contact.html" data-en="Contact" data-es="Contacto">Contact</a></li>
+      <li class="nav-login-mobile"><a href="login.html" data-en="Log In" data-es="Ingresar">Log In</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="lang-toggle">
+        <button data-lang-btn="en" class="active">EN</button>
+        <button data-lang-btn="es">ES</button>
+      </div>
+      <a href="login.html" class="btn btn-ghost btn-sm login-link" data-en="Log In" data-es="Ingresar">Log In</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="section hero">
+  <div class="hero-flag-bg" aria-hidden="true">
+    <svg viewBox="0 0 190 100" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="flagWave" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" numOctaves="2" seed="7" result="noise">
+            <animate attributeName="baseFrequency" dur="9s" values="0.009 0.025;0.014 0.032;0.009 0.025" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <polygon id="flag-star" points="0,-3 0.71,-0.97 2.85,-0.97 1.15,0.37 1.76,2.43 0,1.15 -1.76,2.43 -1.15,0.37 -2.85,-0.97 -0.71,-0.97" fill="#FFFFFF" />
+        <pattern id="flag-stars" x="0" y="0" width="12.5" height="10.77" patternUnits="userSpaceOnUse">
+          <use href="#flag-star" x="3" y="3" />
+          <use href="#flag-star" x="9.5" y="8" />
+        </pattern>
+      </defs>
+      <g filter="url(#flagWave)">
+        <rect x="0" y="0" width="190" height="100" fill="#B22234" />
+        <rect x="0" y="7.69" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="23.08" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="38.46" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="53.85" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="69.23" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="84.62" width="190" height="7.69" fill="#FFFFFF" />
+        <rect x="0" y="0" width="76" height="53.85" fill="#3C3B6E" />
+        <rect x="0" y="0" width="76" height="53.85" fill="url(#flag-stars)" />
+      </g>
+    </svg>
+  </div>
+  <div class="container">
+    <div class="grid grid-2" style="align-items:center; gap:56px;">
+      <div>
+        <span class="eyebrow" data-en="U.S. NATURALIZATION TEST PREP" data-es="PREPARACIÓN PARA LA CIUDADANÍA">U.S. NATURALIZATION TEST PREP</span>
+        <h1 data-en="Walk into your citizenship interview ready." data-es="Llega listo a tu entrevista de ciudadanía.">Walk into your citizenship interview ready.</h1>
+        <p style="font-size:1.1rem; max-width:480px;" data-en="A step-by-step naturalization course built with guidance from a licensed immigration attorney, covering everything from eligibility and test preparation to your interview and oath ceremony, so you can move through the process with confidence and be ready for every step." data-es="Un curso de naturalización paso a paso creado con la guía de un abogado de inmigración con licencia, que cubre todo desde la elegibilidad y la preparación para el examen hasta tu entrevista y ceremonia de juramentación, para que puedas avanzar por el proceso con confianza y estar listo para cada paso.">A step-by-step naturalization course built with guidance from a licensed immigration attorney, covering everything from eligibility and test preparation to your interview and oath ceremony, so you can move through the process with confidence and be ready for every step.</p>
+        <div class="flex gap-16" style="margin-top:24px;">
+          <a href="account.html" class="btn btn-primary" data-en="Start the Course" data-es="Comenzar el curso">Start the Course</a>
+          <a href="#pricing" class="btn btn-ghost" data-en="See Pricing" data-es="Ver precios">See Pricing</a>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <span class="eyebrow" data-en="YOUR PATH TO CITIZENSHIP" data-es="TU CAMINO HACIA LA CIUDADANÍA">YOUR PATH TO CITIZENSHIP</span>
+        <div class="stamp-path" id="hero-stamp-path" style="margin-top:12px; row-gap:20px;">
+          <div class="stamp-item"><div class="stamp-circle current">1</div><span class="stamp-label" data-en="Welcome" data-es="Bienvenida">Welcome</span></div>
+          <div class="stamp-connector"></div>
+          <div class="stamp-item"><div class="stamp-circle">2</div><span class="stamp-label" data-en="Eligibility" data-es="Elegibilidad">Eligibility</span></div>
+          <div class="stamp-connector"></div>
+          <div class="stamp-item"><div class="stamp-circle">3</div><span class="stamp-label" data-en="N-400" data-es="N-400">N-400</span></div>
+          <div class="stamp-connector"></div>
+          <div class="stamp-item"><div class="stamp-circle">4</div><span class="stamp-label" data-en="Biometrics" data-es="Datos Biométricos">Biometrics</span></div>
+          <div class="stamp-connector"></div>
+          <div class="stamp-item"><div class="stamp-circle">5</div><span class="stamp-label" data-en="Interview &amp; Exam Prep" data-es="Preparación para la Entrevista">Interview &amp; Exam Prep</span></div>
+          <div class="stamp-connector"></div>
+          <div class="stamp-item"><div class="stamp-circle">6</div><span class="stamp-label" data-en="The Civics Test" data-es="La Prueba de Cívica">The Civics Test</span></div>
+          <div class="stamp-connector"></div>
+          <div class="stamp-item"><div class="stamp-circle">7</div><span class="stamp-label" data-en="The Interview" data-es="La Entrevista">The Interview</span></div>
+          <div class="stamp-connector"></div>
+          <div class="stamp-item"><div class="stamp-circle">8</div><span class="stamp-label" data-en="Oath Ceremony" data-es="Ceremonia de Juramentación">Oath Ceremony</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRUST LINE ================= -->
+<div class="trust-line">
+  <div class="container">
+    <p><span data-en="Attorney guidance" data-es="Guía de un abogado">Attorney guidance</span> &bull; <span data-en="Bilingual learning support" data-es="Apoyo de aprendizaje bilingüe">Bilingual learning support</span> &bull; <span data-en="24-month access" data-es="24 meses de acceso">24-month access</span> &bull; <span data-en="One-time payment" data-es="Pago único">One-time payment</span></p>
+  </div>
+</div>
+
+<!-- ================= SEE WHAT'S INSIDE ================= -->
+<section class="section section-tight" id="see-inside">
+  <div class="container">
+    <span class="eyebrow" data-en="SEE WHAT'S INSIDE" data-es="MIRA LO QUE INCLUYE">SEE WHAT'S INSIDE</span>
+    <h2 data-en="Everything you need to prepare, in one place." data-es="Todo lo que necesitas para prepararte, en un solo lugar.">Everything you need to prepare, in one place.</h2>
+    <p style="max-width:560px;" data-en="Follow the course step by step, practice civics and English, prepare for your interview, and keep track of your progress." data-es="Sigue el curso paso a paso, practica educación cívica e inglés, prepárate para tu entrevista y da seguimiento a tu progreso.">Follow the course step by step, practice civics and English, prepare for your interview, and keep track of your progress.</p>
+
+    <div style="max-width:520px; margin:20px auto 0;">
+      <!-- Dynamic island: auto-cycling preview of the real product screens -->
+      <div class="card island-frame" id="product-island">
+        <div class="island-chrome">
+          <span class="dot-btn"></span><span class="dot-btn"></span><span class="dot-btn"></span>
+          <span class="url-pill">app.ciudadanoready.com</span>
+        </div>
+
+        <div class="island-viewport">
+          <div class="island-slide active" data-slide="dashboard">
+            <div class="mini-dash-header">
+              <span class="badge badge-ocean" data-en="DASHBOARD" data-es="PANEL">DASHBOARD</span>
+              <span class="mini-dash-ring" style="--pct:68;"><span class="mini-dash-ring-num">68%</span></span>
+            </div>
+            <div class="mini-dash-row" style="margin-top:12px;">
+              <div class="mini-dash-stat">
+                <span class="num">12</span>
+                <span class="lbl" data-en="Day Streak" data-es="Días Seguidos">Day Streak</span>
+              </div>
+              <div class="mini-dash-stat">
+                <span class="num">7</span>
+                <span class="lbl" data-en="Badges Earned" data-es="Insignias Ganadas">Badges Earned</span>
+              </div>
+            </div>
+            <div class="mini-dash-continue">
+              <div>
+                <span class="small muted" style="display:block;" data-en="CONTINUE" data-es="CONTINUAR">CONTINUE</span>
+                <span data-en="Stage 5: Interview &amp; Exam Prep" data-es="Etapa 5: Preparación para la Entrevista">Stage 5: Interview &amp; Exam Prep</span>
+              </div>
+              <span class="mini-dash-continue-arrow" aria-hidden="true">→</span>
+            </div>
+          </div>
+
+          <div class="island-slide" data-slide="lessons">
+            <span class="badge badge-ocean" data-en="LESSONS" data-es="LECCIONES">LESSONS</span>
+            <div class="mini-video-card" style="margin-top:12px;">
+              <div class="mini-video-thumb">
+                <span class="mini-video-play" aria-hidden="true">▶</span>
+              </div>
+              <div class="mini-video-info">
+                <h4 data-en="A Welcome From Our Attorney" data-es="Un Mensaje de Nuestra Abogada">A Welcome From Our Attorney</h4>
+                <p data-en="Ingrid Morfa, immigration attorney &amp; co-founder, introduces the course." data-es="Ingrid Morfa, abogada de inmigración y cofundadora, presenta el curso.">Ingrid Morfa, immigration attorney &amp; co-founder, introduces the course.</p>
+              </div>
+            </div>
+            <div class="mini-lesson-card" style="margin-top:6px;">
+              <h4 data-en="Stage 3: N-400 Application" data-es="Etapa 3: Solicitud N-400">Stage 3: N-400 Application</h4>
+              <p data-en="Educational walkthrough of the N-400: sections, terminology, and the types of questions you may encounter." data-es="Recorrido educativo por el Formulario N-400: secciones, terminología y los tipos de preguntas que puedas encontrar.">Educational walkthrough of the N-400: sections, terminology, and the types of questions you may encounter.</p>
+            </div>
+          </div>
+
+          <div class="island-slide" data-slide="reading-writing">
+            <span class="badge badge-ocean" data-en="READING &amp; WRITING" data-es="LECTURA Y ESCRITURA">READING &amp; WRITING</span>
+            <div class="mini-lesson-card" style="margin-top:14px;">
+              <h4 data-en="Read this sentence aloud" data-es="Lee esta oración en voz alta">Read this sentence aloud</h4>
+              <p data-en="&quot;Citizens have the right to vote.&quot;" data-es="&quot;Los ciudadanos tienen derecho a votar.&quot;">"Citizens have the right to vote."</p>
+            </div>
+            <div class="mini-lesson-card" style="margin-top:10px;">
+              <h4 data-en="Now write this sentence" data-es="Ahora escribe esta oración">Now write this sentence</h4>
+              <p data-en="Practice writing sample sentences used on the actual English test." data-es="Practica escribir oraciones de muestra usadas en el examen de inglés real.">Practice writing sample sentences used on the actual English test.</p>
+            </div>
+          </div>
+
+          <div class="island-slide" data-slide="know-your-country">
+            <span class="badge badge-ocean" data-en="KNOW YOUR COUNTRY" data-es="CONOCE TU PAÍS">KNOW YOUR COUNTRY</span>
+            <div class="mini-q-card" style="margin-top:14px;">
+              <h4 data-en="Why does the flag have 13 stripes?" data-es="¿Por qué la bandera tiene 13 franjas?">Why does the flag have 13 stripes?</h4>
+              <p class="small muted" style="margin:0;" data-en="Go beyond memorization with the history and meaning behind the civics answers." data-es="Ve más allá de la memorización con la historia y el significado detrás de las respuestas cívicas.">Go beyond memorization with the history and meaning behind the civics answers.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="island-caption">
+          <p class="small muted" data-slide-caption="dashboard" data-en="See course progress, practice activity, study streaks, and areas that may deserve additional study." data-es="Consulta el progreso del curso, la actividad de práctica, las rachas de estudio y las áreas que podrían necesitar más estudio.">See course progress, practice activity, study streaks, and areas that may deserve additional study.</p>
+        </div>
+        <div class="island-dots">
+          <button class="island-dot active" data-target="dashboard" data-en="Dashboard" data-es="Panel">Dashboard</button>
+          <button class="island-dot" data-target="lessons" data-en="Lessons" data-es="Lecciones">Lessons</button>
+          <button class="island-dot" data-target="reading-writing" data-en="Reading &amp; Writing" data-es="Lectura y Escritura">Reading &amp; Writing</button>
+          <button class="island-dot" data-target="know-your-country" data-en="Know Your Country" data-es="Conoce Tu País">Know Your Country</button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="see-inside-checklist">
+      <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="Step-by-step lessons" data-es="Lecciones paso a paso">Step-by-step lessons</span></li>
+      <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="Civics practice" data-es="Práctica cívica">Civics practice</span></li>
+      <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="English reading &amp; writing" data-es="Lectura y escritura en inglés">English reading &amp; writing</span></li>
+      <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="Mock interview practice" data-es="Práctica de entrevista simulada">Mock interview practice</span></li>
+      <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="Progress tracking" data-es="Seguimiento de progreso">Progress tracking</span></li>
+    </ul>
+    <div class="text-center" style="margin-top:20px;">
+      <a href="course.html" class="btn btn-primary" data-en="Explore the Course →" data-es="Explora el Curso →">Explore the Course →</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Homepage product-island auto-cycle: rotates every 4.5s, pauses whenever
+  // the visitor manually picks a tab (so it never fights their choice), and
+  // never auto-rotates at all under prefers-reduced-motion.
+  (function () {
+    var frame = document.getElementById('product-island');
+    if (!frame) return;
+    var order = ['dashboard', 'lessons', 'reading-writing', 'know-your-country'];
+    var captions = {
+      dashboard: { en: 'See course progress, practice activity, study streaks, and areas that may deserve additional study.', es: 'Consulta el progreso del curso, la actividad de práctica, las rachas de estudio y las áreas que podrían necesitar más estudio.' },
+      lessons: { en: 'Step-by-step lessons with a personal video welcome from our co-founder attorney, guiding you from the N-400 to the interview.', es: 'Lecciones paso a paso con un video de bienvenida personal de nuestra cofundadora abogada, que te guía desde el N-400 hasta la entrevista.' },
+      'reading-writing': { en: 'Practice the reading and writing skills you\'ll need for the English portion of the test.', es: 'Practica las habilidades de lectura y escritura que necesitarás para la parte de inglés del examen.' },
+      'know-your-country': { en: 'Go beyond memorization with real history and context behind the civics questions.', es: 'Ve más allá de la memorización con historia real y el contexto detrás de las preguntas cívicas.' }
+    };
+    var current = 0;
+    var timer = null;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function currentLang() {
+      return typeof window.getCurrentLang === 'function' ? window.getCurrentLang() : 'en';
+    }
+
+    function show(key) {
+      order.forEach(function (k) {
+        var slide = frame.querySelector('.island-slide[data-slide="' + k + '"]');
+        var dot = frame.querySelector('.island-dot[data-target="' + k + '"]');
+        if (slide) slide.classList.toggle('active', k === key);
+        if (dot) dot.classList.toggle('active', k === key);
+      });
+      var captionEl = frame.querySelector('.island-caption p');
+      if (captionEl) {
+        var l = currentLang();
+        captionEl.textContent = captions[key][l];
+        captionEl.setAttribute('data-slide-caption', key);
+      }
+      current = order.indexOf(key);
+    }
+
+    function advance() {
+      current = (current + 1) % order.length;
+      show(order[current]);
+    }
+
+    function startTimer() {
+      if (reduceMotion) return;
+      stopTimer();
+      timer = setInterval(advance, 4500);
+    }
+    function stopTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    frame.querySelectorAll('.island-dot').forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        show(dot.getAttribute('data-target'));
+        startTimer(); // restart the cycle from here rather than fighting the visitor's pick
+      });
+    });
+
+    frame.addEventListener('mouseenter', stopTimer);
+    frame.addEventListener('mouseleave', startTimer);
+
+    // Re-render the caption text if the visitor switches EN/ES mid-cycle.
+    // setLang() (app.js) dispatches this event after it finishes rewriting
+    // every [data-en] element's textContent, so this always runs after --
+    // otherwise setLang would immediately clobber our caption update with
+    // the slide-1 default baked into the caption's own data-en/data-es.
+    window.addEventListener('ciudadanoready:langchange', function () {
+      show(order[current]);
+    });
+
+    startTimer();
+  })();
+</script>
+
+<!-- ================= TRY IT YOURSELF ================= -->
+<section class="section section-dim">
+  <div class="container">
+    <div class="grid grid-2" style="align-items:center;">
+      <div>
+        <span class="eyebrow" data-en="TRY IT YOURSELF" data-es="PRUÉBALO TÚ MISMO">TRY IT YOURSELF</span>
+        <h2 data-en="A real sample question." data-es="Una pregunta de muestra real.">A real sample question.</h2>
+        <p data-en="Every lesson ends with practice questions like this one, styled after the actual civics test." data-es="Cada lección termina con preguntas de práctica como esta, con el estilo del examen de civismo real.">Every lesson ends with practice questions like this one, styled after the actual civics test.</p>
+      </div>
+      <div>
+        <div class="quiz-box-home" id="home-sample-quiz">
+          <span class="badge badge-ocean" style="margin-bottom:12px; display:inline-block;" data-en="SAMPLE QUESTION" data-es="PREGUNTA DE MUESTRA">SAMPLE QUESTION</span>
+          <h3 data-en="What is the supreme law of the land?" data-es="¿Cuál es la ley suprema del país?">What is the supreme law of the land?</h3>
+          <button type="button" class="quiz-option" data-correct="false"><span data-en="The Declaration of Independence" data-es="La Declaración de Independencia">The Declaration of Independence</span></button>
+          <button type="button" class="quiz-option" data-correct="true"><span data-en="The Constitution" data-es="La Constitución">The Constitution</span></button>
+          <button type="button" class="quiz-option" data-correct="false"><span data-en="The Bill of Rights" data-es="La Carta de Derechos">The Bill of Rights</span></button>
+          <button type="button" class="quiz-option" data-correct="false"><span data-en="The Federalist Papers" data-es="Los Documentos Federalistas">The Federalist Papers</span></button>
+          <button type="button" class="btn btn-primary check-answer-btn" id="home-quiz-check" disabled data-en="Check Answer" data-es="Comprobar Respuesta">Check Answer</button>
+          <div class="quiz-feedback" id="home-quiz-feedback"></div>
+        </div>
+        <p class="small muted" style="margin-top:14px;" data-en="This is just one example. Practice civics questions, build your English skills, and prepare for your interview inside CiudadanoReady." data-es="Este es solo un ejemplo. Practica preguntas de educación cívica, mejora tus habilidades de inglés y prepárate para tu entrevista dentro de CiudadanoReady.">This is just one example. Practice civics questions, build your English skills, and prepare for your interview inside CiudadanoReady.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Dedicated homepage sample-question logic. Deliberately separate from
+  // app.js's window.bindQuizBox (which auto-binds every .quiz-box on the
+  // site, including real graded course quizzes): this teaser uses a
+  // select-then-"Check Answer" flow and allows retrying after a wrong
+  // answer, which is the right UX for a marketing sample but would be the
+  // wrong behavior for an actual scored lesson quiz. Using a different
+  // class name (.quiz-box-home, not .quiz-box) means app.js's own
+  // querySelectorAll('.quiz-box') never touches this element, so the
+  // shared quiz behavior used everywhere else on the site is unaffected.
+  (function () {
+    var box = document.getElementById('home-sample-quiz');
+    if (!box) return;
+    var options = Array.prototype.slice.call(box.querySelectorAll('.quiz-option'));
+    var checkBtn = document.getElementById('home-quiz-check');
+    var feedback = document.getElementById('home-quiz-feedback');
+    var selected = null;
+    var solved = false;
+
+    function currentLang() {
+      return typeof window.getCurrentLang === 'function' ? window.getCurrentLang() : 'en';
+    }
+    function msg(en, es) { return currentLang() === 'es' ? es : en; }
+
+    options.forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        if (solved) return;
+        options.forEach(function (o) { o.classList.remove('selected', 'correct', 'incorrect'); });
+        opt.classList.add('selected');
+        selected = opt;
+        checkBtn.disabled = false;
+        feedback.textContent = '';
+        feedback.className = 'quiz-feedback';
+      });
+    });
+
+    checkBtn.addEventListener('click', function () {
+      if (!selected || solved) return;
+      var isCorrect = selected.getAttribute('data-correct') === 'true';
+      if (isCorrect) {
+        solved = true;
+        selected.classList.remove('selected');
+        selected.classList.add('correct');
+        options.forEach(function (o) { if (o !== selected) o.disabled = true; });
+        checkBtn.disabled = true;
+        feedback.textContent = msg('Correct! The Constitution is the supreme law of the land.', '¡Correcto! La Constitución es la ley suprema del país.');
+        feedback.className = 'quiz-feedback correct';
+      } else {
+        selected.classList.remove('selected');
+        selected.classList.add('incorrect');
+        feedback.textContent = msg('Not quite. Pick another answer and try again.', 'No es correcto. Elige otra respuesta e inténtalo de nuevo.');
+        feedback.className = 'quiz-feedback incorrect';
+        checkBtn.disabled = true;
+        selected = null;
+      }
+    });
+  })();
+</script>
+
+<!-- ================= FULL ACCESS PRICING ================= -->
+<section class="section section-navy" id="pricing">
+  <div class="container">
+    <div style="max-width:460px; margin:0 auto;" class="card card-pad card-featured">
+      <span class="badge badge-ocean" data-en="FULL ACCESS" data-es="ACCESO COMPLETO">FULL ACCESS</span>
+      <p style="margin-top:14px; font-size:1.05rem;" data-en="Prepare at your own pace." data-es="Prepárate a tu propio ritmo.">Prepare at your own pace.</p>
+      <p class="small" data-en="Get 24 months of full access to the CiudadanoReady learning experience." data-es="Obtén 24 meses de acceso completo a la experiencia de aprendizaje de CiudadanoReady.">Get 24 months of full access to the CiudadanoReady learning experience.</p>
+      <ul class="pricing-checklist">
+        <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="24 months of access" data-es="24 meses de acceso">24 months of access</span></li>
+        <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="Full course" data-es="Curso completo">Full course</span></li>
+        <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="Practice tools" data-es="Herramientas de práctica">Practice tools</span></li>
+        <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="English &amp; Spanish learning support, where applicable" data-es="Apoyo de aprendizaje en inglés y español, donde aplique">English &amp; Spanish learning support, where applicable</span></li>
+        <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="No monthly payments" data-es="Sin pagos mensuales">No monthly payments</span></li>
+        <li><span class="check-mark" aria-hidden="true">✓</span><span data-en="No automatic renewal" data-es="Sin renovación automática">No automatic renewal</span></li>
+      </ul>
+      <h3 style="margin-top:18px;">$199.99 <span class="small" style="color:var(--slate); font-weight:500;" data-en="one-time payment" data-es="pago único">one-time payment</span></h3>
+      <a href="account.html?plan=2year" class="btn btn-primary btn-block" style="margin-top:14px;" data-en="Get Started" data-es="Comenzar">Get Started</a>
+      <p class="small" style="margin-top:12px; color:var(--slate); font-family:var(--font-mono); font-size:0.72rem;" data-en="Secure payment with Stripe" data-es="Pago seguro con Stripe">Secure payment with Stripe</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS ================= -->
+<section class="section section-dim">
+  <div class="container">
+    <span class="eyebrow" data-en="WHAT STUDENTS SAY" data-es="LO QUE DICEN LOS ESTUDIANTES">WHAT STUDENTS SAY</span>
+    <h2 data-en="Real progress, not just test prep." data-es="Progreso real, no solo preparación para el examen.">Real progress, not just test prep.</h2>
+    <div class="grid grid-3">
+      <div class="card card-pad">
+        <p data-en="&quot;This course made studying for my citizenship test so much easier. Everything was explained clearly, and I liked being able to practice the questions on my own time.&quot;" data-es="&quot;Este curso hizo que estudiar para mi examen de ciudadanía fuera mucho más fácil. Todo se explicó con claridad, y me gustó poder practicar las preguntas a mi propio ritmo.&quot;">"This course made studying for my citizenship test so much easier. Everything was explained clearly, and I liked being able to practice the questions on my own time."</p>
+        <p class="small" style="margin-top:14px; font-weight:600; color:var(--slate);">— Maria M.</p>
+      </div>
+      <div class="card card-pad">
+        <p data-en="&quot;I was nervous about the interview and civics test, but this helped me feel much more prepared. The practice questions and mock interview were especially helpful.&quot;" data-es="&quot;Estaba nervioso por la entrevista y el examen cívico, pero esto me ayudó a sentirme mucho más preparado. Las preguntas de práctica y la entrevista simulada fueron especialmente útiles.&quot;">"I was nervous about the interview and civics test, but this helped me feel much more prepared. The practice questions and mock interview were especially helpful."</p>
+        <p class="small" style="margin-top:14px; font-weight:600; color:var(--slate);">— Juan G.</p>
+      </div>
+      <div class="card card-pad">
+        <p data-en="&quot;I really liked how simple everything was to follow. I could go through each section step by step and see what I still needed to work on before my interview.&quot;" data-es="&quot;Me gustó mucho lo sencillo que fue seguir todo. Pude repasar cada sección paso a paso y ver en qué necesitaba trabajar antes de mi entrevista.&quot;">"I really liked how simple everything was to follow. I could go through each section step by step and see what I still needed to work on before my interview."</p>
+        <p class="small" style="margin-top:14px; font-weight:600; color:var(--slate);">— Gabriel R.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="section section-teal-wash">
+  <div class="container">
+    <div class="final-cta-card">
+      <h2 data-en="Ready to start preparing?" data-es="¿Listo para comenzar a prepararte?">Ready to start preparing?</h2>
+      <p data-en="Get 24 months of access to CiudadanoReady and prepare at your own pace." data-es="Obtén 24 meses de acceso a CiudadanoReady y prepárate a tu propio ritmo.">Get 24 months of access to CiudadanoReady and prepare at your own pace.</p>
+      <a href="account.html?plan=2year" class="btn btn-primary" style="margin-top:10px;" data-en="Get Started — $199.99" data-es="Comenzar — $199.99">Get Started — $199.99</a>
+      <p class="small muted" style="margin-top:14px; font-family:var(--font-mono); font-size:0.76rem;" data-en="One-time payment &bull; No automatic renewal" data-es="Pago único &bull; Sin renovación automática">One-time payment &bull; No automatic renewal</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="color:var(--white); margin-bottom:12px;">Ciudadano<span class="dot">Ready</span></div>
+        <p style="color:#98A0AC; max-width:320px;">Naturalization test-prep built with guidance from a licensed immigration attorney, so you can walk into your interview ready.</p>
+      </div>
+      <div>
+        <h4>Course</h4>
+        <ul>
+          <li><a href="course.html">Lessons</a></li>
+          <li><a href="index.html#pricing">Pricing</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <ul>
+          <li><a href="account.html">Get Started</a></li>
+          <li><a href="dashboard.html">Member Dashboard</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-disclaimer">
+      <strong>Legal disclaimer:</strong> Ciudadano Ready is an independent test-prep resource and is not a law firm. Nothing on this site constitutes legal advice, and using Ciudadano Ready does not create an attorney-client relationship. For legal advice about your immigration case, please contact a licensed immigration attorney.
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 CiudadanoReady. All rights reserved.</span>
+      <span><a href="terms.html">Terms</a> · <a href="privacy-policy.html">Privacy</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

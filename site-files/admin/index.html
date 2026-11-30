@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | Ciudadano Ready</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  .admin-panel { display: none; }
+  .admin-panel.active { display: block; }
+  .admin-add-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 20px; }
+  .admin-add-form label { margin-bottom: 2px; }
+  .admin-add-form .span-2 { grid-column: 1 / -1; }
+  .admin-add-form textarea { min-height: 80px; }
+  @media (max-width: 700px) { .admin-add-form { grid-template-columns: 1fr; } }
+  .row-save-msg { font-size: 0.78rem; color: var(--forest); margin-left: 8px; display: none; }
+  .row-save-msg.show { display: inline; }
+  td select, td input { margin-bottom: 0; padding: 7px 10px; font-size: 0.85rem; }
+  .accuracy-pill { font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 20px; background: var(--paper-dim); color: var(--slate); }
+  .accuracy-pill.low { color: var(--danger); }
+  .module-heading { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate); margin: 24px 0 8px; }
+  .module-heading:first-child { margin-top: 0; }
+  .status-select-open { color: var(--danger); }
+  .empty-state { color: var(--slate); font-size: 0.9rem; padding: 24px; text-align: center; }
+  .search-row { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .search-row input { margin-bottom: 0; max-width: 320px; }
+</style>
+</head>
+<body data-admin-required="true">
+
+<div class="app-shell">
+  <div class="sidebar-backdrop"></div>
+  <aside class="app-sidebar">
+    <a href="/admin" class="logo">Ciudadano<span class="dot">Ready</span></a>
+    <ul class="app-nav">
+      <li class="app-nav-group">
+        <h4>Overview</h4>
+        <a href="#" data-panel-link="overview" class="active">Analytics</a>
+      </li>
+      <li class="app-nav-group">
+        <h4>People</h4>
+        <a href="#" data-panel-link="users">Users</a>
+      </li>
+      <li class="app-nav-group">
+        <h4>Content</h4>
+        <a href="#" data-panel-link="lessons">Course Editor</a>
+        <a href="#" data-panel-link="quizzes">Quiz Editor</a>
+        <a href="#" data-panel-link="flashcards">Flashcards Editor</a>
+        <a href="#" data-panel-link="country-lessons">Know Your Country Editor</a>
+        <a href="#" data-panel-link="mock-interview">Mock Interview Editor</a>
+        <a href="#" data-panel-link="reading-writing">Reading &amp; Writing Editor</a>
+        <a href="#" data-panel-link="documents">Documents Editor</a>
+        <a href="#" data-panel-link="vocabulary">Vocabulary Editor</a>
+      </li>
+      <li class="app-nav-group">
+        <h4>Revenue</h4>
+        <a href="#" data-panel-link="revenue">Payments</a>
+      </li>
+      <li class="app-nav-group">
+        <h4>More</h4>
+        <a href="#" data-panel-link="support">Support</a>
+      </li>
+    </ul>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-topbar">
+      <div class="flex gap-16 items-center">
+        <button class="app-sidebar-toggle" aria-label="Menu">☰</button>
+        <div>
+          <span class="eyebrow" style="margin-bottom:0;" id="admin-panel-eyebrow">ADMIN PANEL</span>
+          <h1 style="margin:0;" id="admin-panel-title">Analytics</h1>
+        </div>
+      </div>
+      <a href="/index.html" class="btn btn-ghost btn-sm">Exit Admin</a>
+    </div>
+
+    <div class="app-content">
+
+      <!-- ================= OVERVIEW ================= -->
+      <section class="admin-panel active" data-panel="overview">
+        <div class="grid grid-4" style="margin-bottom:28px;">
+          <div class="card stat-card"><span class="eyebrow">TOTAL USERS</span><div class="stat-value" id="stat-total-users">–</div></div>
+          <div class="card stat-card"><span class="eyebrow">ACTIVE SUBSCRIPTIONS</span><div class="stat-value" id="stat-active-subs">–</div></div>
+          <div class="card stat-card"><span class="eyebrow">NEW THIS WEEK</span><div class="stat-value" id="stat-new-week">–</div></div>
+          <div class="card stat-card"><span class="eyebrow">OPEN SUPPORT TICKETS</span><div class="stat-value" id="stat-open-tickets">–</div></div>
+        </div>
+        <div class="grid grid-3" style="margin-bottom:28px;">
+          <div class="card stat-card"><span class="eyebrow">NEW THIS MONTH</span><div class="stat-value" id="stat-new-month">–</div></div>
+          <div class="card stat-card"><span class="eyebrow">PUBLISHED LESSONS</span><div class="stat-value" id="stat-lessons">–</div></div>
+          <div class="card stat-card"><span class="eyebrow">QUIZ ACCURACY (ALL-TIME)</span><div class="stat-value" id="stat-quiz-accuracy">–</div></div>
+        </div>
+        <div class="grid grid-3" style="margin-bottom:28px;">
+          <div class="card stat-card"><span class="eyebrow">JS ERRORS (7 DAYS)</span><div class="stat-value" id="stat-client-errors">–</div></div>
+          <div class="card stat-card"><span class="eyebrow">FAQ BOT: UNANSWERED / TOTAL (7 DAYS)</span><div class="stat-value" id="stat-faq-bot">–</div></div>
+        </div>
+        <div class="card card-pad" style="margin-bottom:28px;">
+          <div class="flex justify-between items-center" style="gap:10px; flex-wrap:wrap;">
+            <div>
+              <span class="eyebrow">RECENT ERRORS</span>
+              <p class="small muted" style="margin:4px 0 0;">Uncaught JavaScript errors and unhandled promise rejections reported from any page, most recent first. This is an in-house safety net, not a full monitoring service. It won't catch server-side/edge-function failures.</p>
+            </div>
+            <label class="small flex items-center gap-8" style="white-space:nowrap; cursor:pointer; margin:0;">
+              <input type="checkbox" id="client-errors-show-resolved" style="width:auto; margin:0;">
+              Show fixed errors
+            </label>
+          </div>
+          <div id="client-errors-list" style="margin-top:14px;"><p class="empty-state">Loading…</p></div>
+        </div>
+        <div class="card card-pad" style="margin-bottom:28px;">
+          <span class="eyebrow">FAQ BOT: UNANSWERED QUESTIONS</span>
+          <p class="small muted" style="margin:4px 0 14px;">Questions visitors typed into the site's FAQ chat widget that didn't match anything in site_faq_entries. Real signal for what content is missing. Worth adding as new entries.</p>
+          <div id="faq-bot-unmatched-list"><p class="empty-state">Loading…</p></div>
+        </div>
+        <div class="card card-pad">
+          <span class="eyebrow">NOTE</span>
+          <p class="small" style="margin:0;">Stripe is connected for checkout, billing, and refunds (see the Payments tab). Detailed revenue reporting (MRR, failed payments, churn) lives in the Stripe Dashboard rather than being duplicated here.</p>
+        </div>
+      </section>
+
+      <!-- ================= USERS ================= -->
+      <section class="admin-panel" data-panel="users">
+        <div class="card card-pad" style="margin-bottom:20px;">
+          <span class="eyebrow">REFERRAL SUMMARY</span>
+          <p class="small muted" style="margin:4px 0 14px;">How many signups used each referral code, most-used first. Codes can be a partner organization's official code (e.g. MFV for Mi Familia Vota) or a user's personal referral code.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Referrer</th><th>Signups</th></tr></thead>
+              <tbody id="referral-summary-tbody"><tr><td colspan="3" class="empty-state">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="search-row">
+          <input type="text" id="user-search" aria-label="Search users by name or email" placeholder="Search by name or email…">
+          <span class="small muted" id="user-count"></span>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>User</th><th>Plan</th><th>Status</th><th>Role</th><th>Referred By</th><th>Joined</th><th>Actions</th></tr></thead>
+              <tbody id="users-tbody"><tr><td colspan="7" class="empty-state">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= COURSE EDITOR ================= -->
+      <section class="admin-panel" data-panel="lessons">
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ADD LESSON</span>
+          <form class="admin-add-form" id="lesson-form">
+            <div>
+              <label for="lesson-module">Module</label>
+              <select id="lesson-module" required>
+                <option value="1">1. Welcome</option>
+                <option value="2">2. Eligibility</option>
+                <option value="3">3. N-400 Application</option>
+                <option value="4">4. Biometrics</option>
+                <option value="5">5. Interview &amp; Exam Prep</option>
+                <option value="6">6. The Civics Test: Learn the 128</option>
+                <option value="7">7. The Interview</option>
+                <option value="8">8. Oath Ceremony</option>
+              </select>
+            </div>
+            <div>
+              <label for="lesson-sort">Sort Order</label>
+              <input type="number" id="lesson-sort" value="1" min="1">
+            </div>
+            <div class="span-2">
+              <label for="lesson-title">Lesson Title (English)</label>
+              <input type="text" id="lesson-title" placeholder="e.g. What counts as continuous residency" required>
+            </div>
+            <div class="span-2">
+              <p class="small muted" style="margin:0 0 8px;">Note: most lessons now use the section-by-section layout, which is stored separately. Text edited here is the plain-text version and is only shown to members for a lesson that has no layout. To change a layout lesson, ask your developer.</p>
+              <label for="lesson-content">Content (English)</label>
+              <textarea id="lesson-content" placeholder="Lesson text/notes… (separate bullet lines with • and blank lines between paragraphs)"></textarea>
+            </div>
+            <div class="span-2">
+              <label for="lesson-title-es">Título de la lección (Spanish, optional)</label>
+              <input type="text" id="lesson-title-es" placeholder="Se usará el inglés si se deja en blanco">
+            </div>
+            <div class="span-2">
+              <label for="lesson-content-es">Contenido (Spanish, optional)</label>
+              <textarea id="lesson-content-es" placeholder="Se usará el inglés si se deja en blanco"></textarea>
+            </div>
+            <div>
+              <label for="lesson-video">Video URL, English (optional)</label>
+              <input type="text" id="lesson-video" placeholder="https://…">
+            </div>
+            <div>
+              <label for="lesson-video-es">Video URL, Spanish (optional)</label>
+              <input type="text" id="lesson-video-es" placeholder="Se usará el video en inglés si se deja en blanco">
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="lesson-no-video" style="width:auto; margin:0;">
+              <label style="margin:0;" for="lesson-no-video">No video planned for this lesson (informational only — lessons with no video simply show no video section)</label>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="lesson-published" style="width:auto; margin:0;">
+              <label style="margin:0;" for="lesson-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="lesson-submit">Add Lesson</button>
+              <button type="button" class="btn btn-ghost" id="lesson-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div id="lessons-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+      <!-- ================= QUIZ EDITOR ================= -->
+      <section class="admin-panel" data-panel="quizzes">
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ADD QUESTION</span>
+          <form class="admin-add-form" id="quiz-form">
+            <div>
+              <label for="quiz-module">Module</label>
+              <select id="quiz-module" required>
+                <option value="1">1. Welcome</option>
+                <option value="2">2. Eligibility</option>
+                <option value="3">3. N-400 Application</option>
+                <option value="4">4. Biometrics</option>
+                <option value="5">5. Interview &amp; Exam Prep</option>
+                <option value="6">6. The Civics Test: Learn the 128</option>
+                <option value="7">7. The Interview</option>
+                <option value="8">8. Oath Ceremony</option>
+              </select>
+            </div>
+            <div>
+              <label for="quiz-sort">Sort Order</label>
+              <input type="number" id="quiz-sort" value="1" min="1">
+            </div>
+            <div class="span-2">
+              <label for="quiz-question">Question (English)</label>
+              <input type="text" id="quiz-question" placeholder="e.g. What is the supreme law of the land?" required>
+            </div>
+            <div>
+              <label for="quiz-choice-a">Choice A (English)</label>
+              <input type="text" id="quiz-choice-a" required>
+            </div>
+            <div>
+              <label for="quiz-choice-b">Choice B (English)</label>
+              <input type="text" id="quiz-choice-b" required>
+            </div>
+            <div>
+              <label for="quiz-choice-c">Choice C (English, leave blank for True/False)</label>
+              <input type="text" id="quiz-choice-c">
+            </div>
+            <div>
+              <label for="quiz-choice-d">Choice D (English, leave blank for True/False)</label>
+              <input type="text" id="quiz-choice-d">
+            </div>
+            <div class="span-2">
+              <label for="quiz-question-es">Pregunta (Spanish, optional)</label>
+              <input type="text" id="quiz-question-es" placeholder="Se usará el inglés si se deja en blanco">
+            </div>
+            <div>
+              <label for="quiz-choice-a-es">Opción A (Spanish)</label>
+              <input type="text" id="quiz-choice-a-es">
+            </div>
+            <div>
+              <label for="quiz-choice-b-es">Opción B (Spanish)</label>
+              <input type="text" id="quiz-choice-b-es">
+            </div>
+            <div>
+              <label for="quiz-choice-c-es">Opción C (Spanish)</label>
+              <input type="text" id="quiz-choice-c-es">
+            </div>
+            <div>
+              <label for="quiz-choice-d-es">Opción D (Spanish)</label>
+              <input type="text" id="quiz-choice-d-es">
+            </div>
+            <div>
+              <label for="quiz-correct">Correct Choice</label>
+              <select id="quiz-correct">
+                <option value="a">A</option>
+                <option value="b">B</option>
+                <option value="c">C</option>
+                <option value="d">D</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="quiz-published" style="width:auto; margin:0;">
+              <label style="margin:0;" for="quiz-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="quiz-submit">Add Question</button>
+              <button type="button" class="btn btn-ghost" id="quiz-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div id="quizzes-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+      <!-- ================= FLASHCARDS EDITOR ================= -->
+      <section class="admin-panel" data-panel="flashcards">
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ADD FLASHCARD</span>
+          <form class="admin-add-form" id="flashcard-form">
+            <div>
+              <label for="flashcard-test-type">Test</label>
+              <select id="flashcard-test-type" required>
+                <option value="test_128">128-Question Test (2025 version)</option>
+                <option value="test_100">100-Question Test (2008 version)</option>
+                <option value="test_20">20-Question Test (65/20)</option>
+              </select>
+            </div>
+            <div>
+              <label for="flashcard-sort">Sort Order (question #)</label>
+              <input type="number" id="flashcard-sort" value="1" min="1">
+            </div>
+            <div class="span-2">
+              <label for="flashcard-question">Question (English)</label>
+              <input type="text" id="flashcard-question" placeholder="e.g. What is the supreme law of the land?" required>
+            </div>
+            <div class="span-2">
+              <label for="flashcard-answer">Answer (English)</label>
+              <textarea id="flashcard-answer" placeholder="One answer per line if there are multiple acceptable answers" required></textarea>
+            </div>
+            <div class="span-2">
+              <label for="flashcard-question-es">Pregunta (Spanish, optional)</label>
+              <input type="text" id="flashcard-question-es" placeholder="Se usará el inglés si se deja en blanco">
+            </div>
+            <div class="span-2">
+              <label for="flashcard-answer-es">Respuesta (Spanish, optional)</label>
+              <textarea id="flashcard-answer-es" placeholder="Se usará el inglés si se deja en blanco"></textarea>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="flashcard-published" style="width:auto; margin:0;" checked>
+              <label style="margin:0;" for="flashcard-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="flashcard-submit">Add Flashcard</button>
+              <button type="button" class="btn btn-ghost" id="flashcard-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="search-row">
+          <select id="flashcard-filter" style="max-width:280px; margin:0;">
+            <option value="test_128">128-Question Test</option>
+            <option value="test_100">100-Question Test</option>
+            <option value="test_20">20-Question Test (65/20)</option>
+            <option value="all">All tests</option>
+          </select>
+          <span class="small muted" id="flashcard-count"></span>
+        </div>
+        <div id="flashcards-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+      <!-- ================= KNOW YOUR COUNTRY (40-lesson history background) ================= -->
+      <section class="admin-panel" data-panel="country-lessons">
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">EDIT LESSON</span>
+          <form class="admin-add-form" id="country-lesson-form">
+            <div>
+              <label for="cl-unit-number">Unit Number</label>
+              <input type="number" id="cl-unit-number" value="1" min="1" max="10" required>
+            </div>
+            <div>
+              <label for="cl-lesson-number">Lesson Number (1–40, unique)</label>
+              <input type="number" id="cl-lesson-number" value="1" min="1" max="40" required>
+            </div>
+            <div class="span-2">
+              <label for="cl-unit-title">Unit Title (English)</label>
+              <input type="text" id="cl-unit-title" placeholder="e.g. The World Before the United States" required>
+            </div>
+            <div class="span-2">
+              <label for="cl-title">Lesson Title (English)</label>
+              <input type="text" id="cl-title" placeholder="e.g. The First Peoples of North America" required>
+            </div>
+            <div class="span-2">
+              <label for="cl-content">Lesson Content (English)</label>
+              <textarea id="cl-content" style="min-height:220px;" placeholder="Blank line between paragraphs. Lines starting with • become a bulleted list. **bold** and *italic* are supported." required></textarea>
+            </div>
+            <div class="span-2">
+              <label for="cl-unit-title-es">Título de la Unidad (Spanish, optional)</label>
+              <input type="text" id="cl-unit-title-es" placeholder="Se usará el inglés si se deja en blanco">
+            </div>
+            <div class="span-2">
+              <label for="cl-title-es">Título de la Lección (Spanish, optional)</label>
+              <input type="text" id="cl-title-es" placeholder="Se usará el inglés si se deja en blanco">
+            </div>
+            <div class="span-2">
+              <label for="cl-content-es">Contenido (Spanish, optional)</label>
+              <textarea id="cl-content-es" style="min-height:220px;" placeholder="Se usará el inglés si se deja en blanco"></textarea>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="cl-published" style="width:auto; margin:0;" checked>
+              <label style="margin:0;" for="cl-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="cl-submit">Add Lesson</button>
+              <button type="button" class="btn btn-ghost" id="cl-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="search-row">
+          <span class="small muted" id="cl-count"></span>
+        </div>
+        <div id="country-lessons-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+      <!-- ================= MOCK INTERVIEW EDITOR ================= -->
+      <section class="admin-panel" data-panel="mock-interview">
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ADD / EDIT QUESTION</span>
+          <p class="small muted" style="margin:4px 0 14px;">These questions power the Mock Interview page. Once real interview videos are recorded and uploaded, paste each one's URL into the Video URL field below and the member-facing video player switches over automatically, no other changes needed.</p>
+          <form class="admin-add-form" id="mi-form">
+            <div>
+              <label for="mi-sort">Sort Order</label>
+              <input type="number" id="mi-sort" value="1" min="1">
+            </div>
+            <div>
+              <label for="mi-type">Question Type</label>
+              <select id="mi-type" required>
+                <option value="open_ended">Open-ended (self-graded)</option>
+                <option value="multiple_choice">Multiple choice</option>
+                <option value="yes_no">Yes / No</option>
+              </select>
+            </div>
+            <div class="span-2">
+              <label for="mi-question">Question (English)</label>
+              <textarea id="mi-question" placeholder="e.g. Tell me about yourself and why you want to become a U.S. citizen." required></textarea>
+            </div>
+            <div class="span-2">
+              <label for="mi-question-es">Pregunta (Spanish, optional)</label>
+              <textarea id="mi-question-es" placeholder="Se usará el inglés si se deja en blanco"></textarea>
+            </div>
+            <div class="span-2">
+              <label for="mi-video-url">Video URL (optional — leave blank to show the placeholder)</label>
+              <input type="text" id="mi-video-url" placeholder="https://…">
+            </div>
+
+            <div class="span-2" id="mi-options-wrap" style="display:none;">
+              <div class="module-heading" style="margin-top:0;">Answer choices (multiple choice only)</div>
+              <div class="admin-add-form" style="margin-bottom:0;">
+                <div><label for="mi-opt-a-en">Choice A (English)</label><input type="text" id="mi-opt-a-en"></div>
+                <div><label for="mi-opt-a-es">Choice A (Spanish)</label><input type="text" id="mi-opt-a-es"></div>
+                <div><label for="mi-opt-b-en">Choice B (English)</label><input type="text" id="mi-opt-b-en"></div>
+                <div><label for="mi-opt-b-es">Choice B (Spanish)</label><input type="text" id="mi-opt-b-es"></div>
+                <div><label for="mi-opt-c-en">Choice C (English, optional)</label><input type="text" id="mi-opt-c-en"></div>
+                <div><label for="mi-opt-c-es">Choice C (Spanish)</label><input type="text" id="mi-opt-c-es"></div>
+                <div><label for="mi-opt-d-en">Choice D (English, optional)</label><input type="text" id="mi-opt-d-en"></div>
+                <div><label for="mi-opt-d-es">Choice D (Spanish)</label><input type="text" id="mi-opt-d-es"></div>
+              </div>
+            </div>
+
+            <div id="mi-correct-mc-wrap" style="display:none;">
+              <label for="mi-correct-mc">Correct Choice</label>
+              <select id="mi-correct-mc">
+                <option value="a">A</option>
+                <option value="b">B</option>
+                <option value="c">C</option>
+                <option value="d">D</option>
+              </select>
+            </div>
+            <div id="mi-correct-yn-wrap" style="display:none;">
+              <label for="mi-correct-yn">Correct Answer</label>
+              <select id="mi-correct-yn">
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+
+            <div class="span-2">
+              <label for="mi-explanation">Explanation (English)</label>
+              <textarea id="mi-explanation" placeholder="Shown after the member answers, explains why this matters or what a real officer is listening for."></textarea>
+            </div>
+            <div class="span-2">
+              <label for="mi-explanation-es">Explicación (Spanish, optional)</label>
+              <textarea id="mi-explanation-es" placeholder="Se usará el inglés si se deja en blanco"></textarea>
+            </div>
+
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="mi-published" style="width:auto; margin:0;" checked>
+              <label style="margin:0;" for="mi-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="mi-submit">Add Question</button>
+              <button type="button" class="btn btn-ghost" id="mi-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="search-row">
+          <span class="small muted" id="mi-count"></span>
+        </div>
+        <div id="mi-questions-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+      <!-- ================= REVENUE / REFUNDS ================= -->
+      <section class="admin-panel" data-panel="reading-writing">
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">READING &amp; WRITING</span>
+          <p class="small muted" style="margin:4px 0 0;">Sentences are English-only by design (it's a literacy test). Paste an audio URL once narration exists for that item &mdash; until then, the member-facing page shows an "audio coming soon" badge automatically, no other change needed.</p>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ADD READING SENTENCE</span>
+          <p class="small muted" style="margin:4px 0 14px;">Members read these out loud, then play the audio to check their pronunciation.</p>
+          <form class="admin-add-form" id="reading-item-form">
+            <div>
+              <label for="reading-item-sort">Sort Order</label>
+              <input type="number" id="reading-item-sort" value="1" min="1">
+            </div>
+            <div class="span-2">
+              <label for="reading-item-text">Sentence (English)</label>
+              <input type="text" id="reading-item-text" placeholder="e.g. Who lives in the White House?" required>
+            </div>
+            <div class="span-2">
+              <label for="reading-item-audio">Audio URL (optional)</label>
+              <input type="text" id="reading-item-audio" placeholder="Leave blank until narration is recorded">
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="reading-item-published" style="width:auto; margin:0;" checked>
+              <label style="margin:0;" for="reading-item-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="reading-item-submit">Add Sentence</button>
+              <button type="button" class="btn btn-ghost" id="reading-item-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="search-row">
+          <span class="small muted" id="reading-item-count"></span>
+        </div>
+        <div id="reading-items-list" style="max-height:420px; overflow-y:auto; margin-bottom:32px;"><p class="empty-state">Loading…</p></div>
+
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ADD WRITING SENTENCE</span>
+          <p class="small muted" style="margin:4px 0 14px;">Members hear the audio for these and type what they heard (Hear It → Write It).</p>
+          <form class="admin-add-form" id="writing-item-form">
+            <div>
+              <label for="writing-item-sort">Sort Order</label>
+              <input type="number" id="writing-item-sort" value="1" min="1">
+            </div>
+            <div class="span-2">
+              <label for="writing-item-text">Sentence (English)</label>
+              <input type="text" id="writing-item-text" placeholder="e.g. The President lives in the White House." required>
+            </div>
+            <div class="span-2">
+              <label for="writing-item-audio">Audio URL (optional)</label>
+              <input type="text" id="writing-item-audio" placeholder="Leave blank until narration is recorded">
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="writing-item-published" style="width:auto; margin:0;" checked>
+              <label style="margin:0;" for="writing-item-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="writing-item-submit">Add Sentence</button>
+              <button type="button" class="btn btn-ghost" id="writing-item-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="search-row">
+          <span class="small muted" id="writing-item-count"></span>
+        </div>
+        <div id="writing-items-list" style="max-height:420px; overflow-y:auto; margin-bottom:32px;"><p class="empty-state">Loading…</p></div>
+
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ALPHABET LETTERS</span>
+          <p class="small muted" style="margin:4px 0 0;">Fixed set of 26 (A&ndash;Z). Paste an audio URL for each letter's sound as narration gets recorded &mdash; no need to add or delete rows.</p>
+        </div>
+        <div id="alphabet-letters-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+      <section class="admin-panel" data-panel="documents">
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ADD DOCUMENT</span>
+          <p class="small muted" style="margin:4px 0 14px;">Choose a PDF from your computer &mdash; it uploads straight to this site's storage (not linked to USCIS.gov or anywhere else), and members view it embedded on the page, never as a download link. Public-domain U.S. government works only.</p>
+          <form class="admin-add-form" id="document-form">
+            <div>
+              <label for="document-sort">Sort Order</label>
+              <input type="number" id="document-sort" value="1" min="1">
+            </div>
+            <div class="span-2">
+              <label for="document-file">PDF File</label>
+              <input type="file" id="document-file" accept="application/pdf">
+              <p class="small muted" id="document-file-current" style="margin:4px 0 0; display:none;"></p>
+            </div>
+            <div class="span-2">
+              <label for="document-title">Title (English)</label>
+              <input type="text" id="document-title" placeholder="e.g. Reading Vocabulary for the Naturalization Test" required>
+            </div>
+            <div class="span-2">
+              <label for="document-title-es">Título (Spanish, optional)</label>
+              <input type="text" id="document-title-es" placeholder="Se usará el inglés si se deja en blanco">
+            </div>
+            <div class="span-2">
+              <label for="document-description">Short Description (English, optional)</label>
+              <input type="text" id="document-description" placeholder="One line shown under the title on the member-facing list">
+            </div>
+            <div class="span-2">
+              <label for="document-description-es">Descripción (Spanish, optional)</label>
+              <input type="text" id="document-description-es" placeholder="Se usará el inglés si se deja en blanco">
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="document-published" style="width:auto; margin:0;" checked>
+              <label style="margin:0;" for="document-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="document-submit">Add Document</button>
+              <button type="button" class="btn btn-ghost" id="document-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="search-row">
+          <span class="small muted" id="document-count"></span>
+        </div>
+        <div id="documents-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+      <section class="admin-panel" data-panel="vocabulary">
+        <div class="card card-pad" style="margin-bottom:24px;">
+          <span class="eyebrow">ADD VOCABULARY WORD</span>
+          <p class="small muted" style="margin:4px 0 14px;">Seeded from the official USCIS reading/writing vocabulary lists plus curated naturalization-process terms. Add more here as needed &mdash; members see these on the Vocabulary page, click any word to reveal its definition.</p>
+          <form class="admin-add-form" id="vocab-form">
+            <div>
+              <label for="vocab-sort">Sort Order</label>
+              <input type="number" id="vocab-sort" value="1" min="1">
+            </div>
+            <div>
+              <label for="vocab-category">Category</label>
+              <select id="vocab-category">
+                <option>People</option>
+                <option>Civics</option>
+                <option>Places</option>
+                <option>Months</option>
+                <option>Holidays</option>
+                <option>Question Words</option>
+                <option>Verbs</option>
+                <option>Function Words</option>
+                <option>Content Words</option>
+                <option>Naturalization Process</option>
+              </select>
+            </div>
+            <div class="span-2">
+              <label for="vocab-term">Term (English)</label>
+              <input type="text" id="vocab-term" placeholder="e.g. naturalization" required>
+            </div>
+            <div class="span-2">
+              <label for="vocab-term-es">Término (Spanish)</label>
+              <input type="text" id="vocab-term-es" placeholder="e.g. naturalización">
+            </div>
+            <div class="span-2">
+              <label for="vocab-def-en">Definition (English)</label>
+              <input type="text" id="vocab-def-en" placeholder="Plain-language definition" required>
+            </div>
+            <div class="span-2">
+              <label for="vocab-def-es">Definición (Spanish)</label>
+              <input type="text" id="vocab-def-es" placeholder="Definición en español">
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:11px;">
+              <input type="checkbox" id="vocab-published" style="width:auto; margin:0;" checked>
+              <label style="margin:0;" for="vocab-published">Published</label>
+            </div>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary" id="vocab-submit">Add Word</button>
+              <button type="button" class="btn btn-ghost" id="vocab-cancel-edit" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="search-row">
+          <select id="vocab-filter" style="max-width:240px;">
+            <option value="all">All Categories</option>
+            <option value="People">People</option>
+            <option value="Civics">Civics</option>
+            <option value="Places">Places</option>
+            <option value="Months">Months</option>
+            <option value="Holidays">Holidays</option>
+            <option value="Question Words">Question Words</option>
+            <option value="Verbs">Verbs</option>
+            <option value="Function Words">Function Words</option>
+            <option value="Content Words">Content Words</option>
+            <option value="Naturalization Process">Naturalization Process</option>
+          </select>
+          <span class="small muted" id="vocab-count"></span>
+        </div>
+        <div id="vocab-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+      <section class="admin-panel" data-panel="revenue">
+        <div class="card card-pad" style="margin-bottom:20px;">
+          <span class="eyebrow">REFUNDS</span>
+          <p class="small muted" style="margin:4px 0 0;">Search for a paying customer, pull up their Stripe charges, and issue a full or partial refund. For anything beyond refunds (coupons, dunning, detailed revenue reporting), use the Stripe Dashboard directly; this is a convenience tool, not a replacement for it.</p>
+        </div>
+        <div class="search-row">
+          <input type="text" id="revenue-user-search" aria-label="Search customers by name or email" placeholder="Search by name or email…">
+        </div>
+        <div id="revenue-user-results"><p class="empty-state">Loading…</p></div>
+        <div id="revenue-charges-panel" style="display:none; margin-top:24px;">
+          <h3 id="revenue-charges-user-label" style="margin-bottom:12px;"></h3>
+          <div id="revenue-charges-list"></div>
+        </div>
+      </section>
+
+      <!-- ================= SUPPORT ================= -->
+      <section class="admin-panel" data-panel="support">
+        <div id="support-list"><p class="empty-state">Loading…</p></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-client.js"></script>
+<script src="../app.js"></script>
+<script src="../admin.js"></script>
+</body>
+</html>
